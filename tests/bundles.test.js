@@ -129,7 +129,7 @@ const cfg = fs.readFileSync(path.join(__dirname, '../data/bundles.js'), 'utf8');
 assert.ok(!cfg.includes('TODO'), 'no TODO in bundle config');
 
 assert.strictEqual(bundles.bySlug('essentials').limit, 5);
-assert.strictEqual(bundles.bySlug('holiday-exclusive').limit, 3);
+assert.strictEqual(bundles.bySlug('holiday-exclusive').limit, 2);
 assert.strictEqual(bundles.bySlug('kultur-steps').limit, null);
 
 const stockStore = {
@@ -155,22 +155,22 @@ const stockStore = {
     {
       id: 'menes-kltr-trucker-hat',
       name: 'Hat',
-      stock: 7,
+      stock: 5,
       variants: [
-        { options: { Color: 'Orange' }, stock: 5 },
-        { options: { Color: 'Black' }, stock: 1 },
-        { options: { Color: 'Brown' }, stock: 1 },
+        { options: { Color: 'Orange' }, stock: 3 },
+        { options: { Color: 'Black' }, stock: 2 },
+        { options: { Color: 'Brown' }, stock: 0 },
       ],
     },
     { id: 'menes-m-keyz-crossbody-bag-', name: 'Bag', stock: 10 },
   ],
   orders: [
     { status: 'paid', items: [{ id: 'bundle-essentials', qty: 5 }] },
-    { status: 'paid', items: [{ id: 'bundle-holiday-exclusive', qty: 3 }] },
+    { status: 'paid', items: [{ id: 'bundle-holiday-exclusive', qty: 2 }] },
   ],
 };
 assert.ok(!bundles.canPurchase(bundles.bySlug('essentials'), LIVE, stockStore), 'essentials capped at 5');
-assert.ok(!bundles.canPurchase(bundles.bySlug('holiday-exclusive'), LIVE, stockStore), 'holiday capped at 3');
+assert.ok(!bundles.canPurchase(bundles.bySlug('holiday-exclusive'), LIVE, stockStore), 'holiday capped at 2');
 assert.ok(bundles.canPurchase(bundles.bySlug('kultur-steps'), LIVE, stockStore), 'kultur steps stay unlimited');
 assert.ok(!bundles.pairAvailable(stockStore, 'noir'), 'sold-out pair is unavailable');
 assert.ok(bundles.pairAvailable(stockStore, 'jaune'));
@@ -197,10 +197,14 @@ assert.strictEqual(pub.bundles.remaining['bundle-holiday-exclusive'], 0);
 assert.ok(!('bundle-kultur-steps' in pub.bundles.remaining), 'kultur steps stay unlimited');
 const freshPub = publicStore({ products: [], orders: [] });
 assert.strictEqual(freshPub.bundles.remaining['bundle-essentials'], 5);
-assert.strictEqual(freshPub.bundles.remaining['bundle-holiday-exclusive'], 3);
+assert.strictEqual(freshPub.bundles.remaining['bundle-holiday-exclusive'], 2);
 assert.strictEqual(pub.bundles.pairs.noir, false);
 assert.strictEqual(pub.bundles.pairs.jaune, true);
 assert.strictEqual(pub.bundles.hats.camo, true);
+assert.strictEqual(pub.bundles.hats.brown, false);
+assert.strictEqual(pub.bundles.hatStock.orange, 3);
+assert.strictEqual(pub.bundles.hatStock.black, 2);
+assert.strictEqual(pub.bundles.hatStock.brown, 0);
 
 const liveStock = {
   products: JSON.parse(JSON.stringify(stockStore.products)),
@@ -224,6 +228,7 @@ assert.ok(!bundles.validateLine(bundles.bySlug('holiday-exclusive'), { pairs: ['
 assert.ok(bundles.validateLine(bundles.bySlug('essentials'), { pairs: ['noir', 'jaune'], boxerColor: 'red', boxerSize: 'M', hatColor: 'camo' }).error, 'camo is holiday-only');
 assert.strictEqual(bundles.HAT_OPTIONS[0].id, 'camo', 'camo is the first hat');
 const hatStore = { products: JSON.parse(JSON.stringify(stockStore.products)), orders: [], inventory: { hats: { camo: 5 } } };
+assert.ok(bundles.validateBundleStock(hatStore, bundles.bySlug('holiday-exclusive'), { pairs: ['jaune', 'rose', 'jaune'], hatColor: 'brown' }, 1).error, 'brown hat is sold out');
 assert.ok(!bundles.validateBundleStock(hatStore, bundles.bySlug('holiday-exclusive'), { pairs: ['jaune', 'rose', 'jaune'], hatColor: 'black' }, 1).error);
 hatStore.products.find((p) => p.id === 'menes-kltr-trucker-hat').variants.find((v) => v.options.Color === 'Black').stock = 0;
 assert.ok(bundles.validateBundleStock(hatStore, bundles.bySlug('holiday-exclusive'), { pairs: ['jaune', 'rose', 'jaune'], hatColor: 'black' }, 1).error, 'cannot sell a black hat twice');
@@ -236,7 +241,7 @@ const paidHoliday = {
   }],
 };
 assert.strictEqual(decrementStockForOrder(hatStore, paidHoliday), true);
-assert.strictEqual(hatStore.products.find((p) => p.id === 'menes-kltr-trucker-hat').variants.find((v) => v.options.Color === 'Orange').stock, 4);
+assert.strictEqual(hatStore.products.find((p) => p.id === 'menes-kltr-trucker-hat').variants.find((v) => v.options.Color === 'Orange').stock, 2);
 const paidCamo = {
   items: [{
     id: 'bundle-holiday-exclusive',
@@ -250,9 +255,10 @@ assert.strictEqual(hatStore.inventory.hats.camo, 4);
 
 const shopBundlesJs = fs.readFileSync(path.join(__dirname, '../shop-bundles.js'), 'utf8');
 assert.ok(shopBundlesJs.includes('function remainingCopy'), 'shop shows leftover pack counts');
+assert.ok(shopBundlesJs.includes('function hatLeftCopy'), 'shop shows leftover hat counts');
 assert.ok(shopBundlesJs.includes('Only ${left} packs left'));
 assert.ok(shopBundlesJs.includes('Plus que ${left} packs'));
 assert.strictEqual(bundles.bySlug('essentials').limit, 5);
-assert.strictEqual(bundles.bySlug('holiday-exclusive').limit, 3);
+assert.strictEqual(bundles.bySlug('holiday-exclusive').limit, 2);
 
 console.log('ok: bundles');

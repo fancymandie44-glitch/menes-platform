@@ -273,7 +273,7 @@
       hat: true,
       hatOptions: HAT_OPTIONS,
       defaultHatId: 'camo',
-      limit: 3,
+      limit: 2,
       sizes: [],
       stock: null,
       allowDuplicatePairs: true,
@@ -409,6 +409,10 @@
 
   function hatUnitsLeft(store, hatId) {
     const id = String(hatId || '').toLowerCase();
+    const fromCatalog = store?.bundles?.hatStock?.[id];
+    if (fromCatalog != null && Number.isFinite(Number(fromCatalog))) {
+      return Math.max(0, Number(fromCatalog));
+    }
     if (store?.bundles?.hats && typeof store.bundles.hats[id] === 'boolean' && !Array.isArray(store.orders)) {
       return store.bundles.hats[id] ? Infinity : 0;
     }
@@ -502,10 +506,13 @@
       });
     });
     const hats = {};
+    const hatStock = {};
     HAT_OPTIONS.forEach((h) => {
-      hats[h.id] = hatAvailable(store, h.id);
+      const left = hatUnitsLeft(store, h.id);
+      hats[h.id] = left > 0;
+      if (Number.isFinite(left)) hatStock[h.id] = left;
     });
-    return { soldOut, remaining, pairs, boxers, hats };
+    return { soldOut, remaining, pairs, boxers, hats, hatStock };
   }
 
   function payLockMessage(lang) {
