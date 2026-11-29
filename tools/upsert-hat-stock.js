@@ -1,5 +1,5 @@
 /**
- * Set live KLTR hat stock: Orange 5, Black 1, Brown 1.
+ * Set live KLTR hat stock: Orange 3, Black 2, Brown 0.
  * Camo stays a virtual holiday-only count (default 5).
  * Usage: node tools/upsert-hat-stock.js
  */
@@ -13,9 +13,9 @@ const SITE_ID = '2098727e-c606-4c3e-a8fe-15c6b1469067';
 const STORE_NAME = 'menes-data';
 const HAT_ID = 'menes-kltr-trucker-hat';
 const TARGET = [
-  { color: 'Orange', stock: 5 },
-  { color: 'Black', stock: 1 },
-  { color: 'Brown', stock: 1 },
+  { color: 'Orange', stock: 3 },
+  { color: 'Black', stock: 2 },
+  { color: 'Brown', stock: 0 },
 ];
 
 function netlifyToken() {

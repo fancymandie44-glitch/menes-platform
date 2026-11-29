@@ -123,8 +123,9 @@ function run() {
   assert(shopBundlesJs.includes('pairAvailable'), 'sold-out pairs must show as unavailable');
   assert(shopBundlesJs.includes('data-hat'), 'holiday pack lets shoppers pick a hat');
   assert(bundleJs.includes("id: 'camo'"), 'camo hat is the priority holiday pick');
-  assert(bundleJs.includes('limit: 3') && bundleJs.includes('limit: 5'), 'holiday 3 / essentials 5');
+  assert(bundleJs.includes('limit: 2') && bundleJs.includes('limit: 5'), 'holiday 2 / essentials 5');
   assert(shopBundlesJs.includes('function remainingCopy'), 'customers see leftover pack counts');
+  assert(shopBundlesJs.includes('function hatLeftCopy'), 'customers see leftover hat counts');
   assert(shopBundlesJs.includes('Only ${left} packs left'));
   assert(shopBundlesJs.includes('Plus que ${left} packs'));
   assert(shopJs.includes('Holiday season is here'), 'after the drop the timer copy is gone');
