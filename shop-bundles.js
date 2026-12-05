@@ -38,6 +38,20 @@
     return left === 1 ? 'Only 1 pack left' : `Only ${left} packs left`;
   }
 
+  function hatLeftOf(hatId) {
+    const B = api();
+    if (!B || !B.hatUnitsLeft) return Infinity;
+    return B.hatUnitsLeft(shopStore(), hatId);
+  }
+
+  function hatLeftCopy(hatId) {
+    const left = hatLeftOf(hatId);
+    if (!Number.isFinite(left)) return '';
+    if (left <= 0) return t('sold_out');
+    if (lang() === 'fr') return left === 1 ? 'Plus que 1' : `Plus que ${left}`;
+    return left === 1 ? 'Only 1 left' : `Only ${left} left`;
+  }
+
   function canHold(bundle) {
     const B = api();
     if (!B) return false;
@@ -509,12 +523,14 @@
         <p class="builder-count">${esc(lang() === 'fr' ? 'Choisis ta casquette' : 'Pick your hat')}</p>
         <div class="builder-grid builder-boxer-grid">
           ${hatList.map((h) => {
-            const out = B.hatAvailable && !B.hatAvailable(shopStore(), h.id);
+            const left = hatLeftOf(h.id);
+            const out = Number.isFinite(left) ? left <= 0 : (B.hatAvailable && !B.hatAvailable(shopStore(), h.id));
+            const leftover = hatLeftCopy(h.id);
             return `<button type="button" class="builder-opt${h.id === selectedHatColor ? ' is-active' : ''}${out ? ' is-disabled' : ''}" data-hat="${esc(h.id)}" ${out ? 'disabled' : ''} aria-pressed="${h.id === selectedHatColor ? 'true' : 'false'}">
               <img src="${esc(h.image)}" alt="${esc(loc(h.name))}" width="160" height="200">
               <span class="builder-opt-swatch" style="background:${esc(h.swatch || '#888')}" aria-hidden="true"></span>
               <strong>${esc(loc(h.name))}${h.priority ? ` · ${esc(lang() === 'fr' ? 'priorité' : 'first pick')}` : ''}</strong>
-              ${out ? `<span class="builder-oos">${esc(t('sold_out'))}</span>` : ''}
+              ${leftover ? `<span class="builder-oos">${esc(leftover)}</span>` : ''}
             </button>`;
           }).join('')}
         </div>
