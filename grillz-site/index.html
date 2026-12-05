@@ -29,7 +29,6 @@
         <span></span><span></span><span></span>
       </button>
       <ul class="nav-links" id="navLinks">
-        <li><a href="#builder">Simulateur</a></li>
         <li><a href="#collections">Collections</a></li>
         <li><a href="#pricing">Tarifs</a></li>
         <li><a href="#process">Processus</a></li>
@@ -55,7 +54,7 @@
         Du classique au iced-out — fabriqués pour vous.
       </p>
       <div class="hero-actions reveal delay-4">
-        <a href="#builder" class="btn btn-primary">Simuler mes grillz</a>
+        <a href="#pricing" class="btn btn-primary">Voir les tarifs</a>
         <a href="#contact" class="btn btn-outline">Commander maintenant</a>
       </div>
       <div class="hero-stats reveal delay-5">
@@ -118,7 +117,7 @@
           <div class="card-icon">◈</div>
           <h3>Sets complets</h3>
           <p>Haut + bas. Le look complet. Économisez vs deux pièces séparées.</p>
-          <span class="card-price">Dès 1 050$</span>
+          <span class="card-price">Dès 1 380$</span>
           <a href="#sets-complets" class="card-link">Voir les tarifs →</a>
         </article>
         <article class="collection-card reveal delay-1">
@@ -126,7 +125,7 @@
           <h3>Pièces individuelles</h3>
           <p>1 à 8 dents, haut ou bas. Parfait pour commencer ou compléter.</p>
           <span class="card-price">Dès 240$</span>
-          <a href="#builder" class="card-link">Simuler →</a>
+          <a href="#pieces" class="card-link">Voir les tarifs →</a>
         </article>
         <article class="collection-card featured reveal delay-2">
           <div class="card-badge">Premium</div>
@@ -143,64 +142,6 @@
           <span class="card-price">Dès 90$</span>
           <a href="#argent" class="card-link">Voir les tarifs →</a>
         </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="builder" id="builder">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-label">Simulateur 3D</span>
-        <h2>Construis ton grillz</h2>
-        <p>Tape les dents. Le prix or 10k se calcule en direct — 240 $ la première dent, 150 $ chaque dent de plus sur le même moulage.</p>
-      </div>
-      <div class="builder-shell reveal">
-        <div class="builder-stage-wrap">
-          <div id="builderStage" class="builder-stage" role="img" aria-label="Aperçu 3D des dents. Clique une dent pour la couvrir d’or."></div>
-          <div class="builder-style" role="group" aria-label="Style visuel">
-            <button type="button" class="builder-chip is-on" data-style="solid">Or poli</button>
-            <button type="button" class="builder-chip" data-style="window">Fenêtre</button>
-            <button type="button" class="builder-chip" data-style="iced">Iced</button>
-          </div>
-        </div>
-        <aside class="builder-panel">
-          <p class="builder-kicker">Or 10k · même moulage</p>
-          <p class="builder-total" id="builderTotal">0 $</p>
-          <p class="builder-count" id="builderCount">Tape une dent pour commencer</p>
-          <div class="builder-detail" id="builderDetail"></div>
-          <div class="builder-presets" role="group" aria-label="Ensembles">
-            <button type="button" class="builder-chip" data-preset="U3,U4,U5,U6,U7,U8">6 haut</button>
-            <button type="button" class="builder-chip" data-preset="U1,U2,U3,U4,U5,U6,U7,U8">8 haut</button>
-            <button type="button" class="builder-chip" data-preset="L3,L4,L5,L6,L7,L8">6 bas</button>
-            <button type="button" class="builder-chip" data-preset="U3,U4,U5,U6,U7,U8,L3,L4,L5,L6,L7,L8">6 + 6</button>
-          </div>
-          <p class="builder-map-label">Haut</p>
-          <div class="builder-map" role="group" aria-label="Dents du haut">
-            <button type="button" data-tooth="U1" aria-pressed="false">4G</button>
-            <button type="button" data-tooth="U2" aria-pressed="false">3G</button>
-            <button type="button" data-tooth="U3" aria-pressed="false">2G</button>
-            <button type="button" data-tooth="U4" aria-pressed="false">1G</button>
-            <button type="button" data-tooth="U5" aria-pressed="false">1D</button>
-            <button type="button" data-tooth="U6" aria-pressed="false">2D</button>
-            <button type="button" data-tooth="U7" aria-pressed="false">3D</button>
-            <button type="button" data-tooth="U8" aria-pressed="false">4D</button>
-          </div>
-          <p class="builder-map-label">Bas</p>
-          <div class="builder-map" role="group" aria-label="Dents du bas">
-            <button type="button" data-tooth="L1" aria-pressed="false">4G</button>
-            <button type="button" data-tooth="L2" aria-pressed="false">3G</button>
-            <button type="button" data-tooth="L3" aria-pressed="false">2G</button>
-            <button type="button" data-tooth="L4" aria-pressed="false">1G</button>
-            <button type="button" data-tooth="L5" aria-pressed="false">1D</button>
-            <button type="button" data-tooth="L6" aria-pressed="false">2D</button>
-            <button type="button" data-tooth="L7" aria-pressed="false">3D</button>
-            <button type="button" data-tooth="L8" aria-pressed="false">4D</button>
-          </div>
-          <div class="builder-actions">
-            <button type="button" class="btn btn-outline" id="builderClear">Effacer</button>
-            <a href="#contact" class="btn btn-primary" id="builderOrder">Commander ce grillz</a>
-          </div>
-        </aside>
       </div>
     </div>
   </section>
@@ -236,19 +177,19 @@
             <tbody>
               <tr>
                 <td><strong>4 dents haut + 4 bas</strong></td>
-                <td data-karat="10k">1 050$</td>
+                <td data-karat="10k">1 380$</td>
                 <td data-karat="14k">1 600$</td>
                 <td data-karat="18k">2 000$</td>
               </tr>
               <tr>
                 <td><strong>6 dents haut + 6 bas</strong> <span class="badge">Populaire</span></td>
-                <td data-karat="10k">1 650$</td>
+                <td data-karat="10k">1 980$</td>
                 <td data-karat="14k">2 400$</td>
                 <td data-karat="18k">3 100$</td>
               </tr>
               <tr>
                 <td><strong>8 dents haut + 8 bas</strong></td>
-                <td data-karat="10k">2 200$</td>
+                <td data-karat="10k">2 580$</td>
                 <td data-karat="14k">3 200$</td>
                 <td data-karat="18k">4 100$</td>
               </tr>
@@ -563,7 +504,6 @@
       </div>
       <p class="footer-copy">© 2026 MENES · <a href="https://mymenesjewelry.com">mymenesjewelry.com</a></p>
       <div class="footer-links">
-        <a href="#builder">Simulateur</a>
         <a href="#pricing">Tarifs</a>
         <a href="#contact">Contact</a>
         <a href="https://www.instagram.com/menes_jewelry?igsh=NWpuaXR1YzMxYWt2&utm_source=qr" target="_blank" rel="noopener">Instagram</a>
@@ -571,16 +511,6 @@
     </div>
   </footer>
 
-  <script src="pricing.js"></script>
   <script src="app.js"></script>
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-    }
-  }
-  </script>
-  <script type="module" src="builder.js?v=20261205a"></script>
 </body>
 </html>

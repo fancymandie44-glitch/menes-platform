@@ -12,8 +12,6 @@ REM Ne JAMAIS copier index.html / shop.js / shop.css de la boutique ici.
 copy /Y grillz-site\index.html "%OUT%\index.html" >nul
 copy /Y grillz-site\styles.css "%OUT%\styles.css" >nul
 copy /Y grillz-site\app.js "%OUT%\app.js" >nul
-copy /Y grillz-site\pricing.js "%OUT%\pricing.js" >nul
-copy /Y grillz-site\builder.js "%OUT%\builder.js" >nul
 copy /Y grillz-site\netlify.toml "%OUT%\netlify.toml" >nul
 copy /Y grillz-site\_redirects "%OUT%\_redirects" >nul
 copy /Y grillz-site\assets\*.* "%OUT%\assets\" >nul
