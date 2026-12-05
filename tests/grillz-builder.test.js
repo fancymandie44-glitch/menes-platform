@@ -31,6 +31,9 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '../grillz-site/index.html'), 'utf8');
 assert.ok(html.includes('id="builder"'), 'price list hosts the simulator');
 assert.ok(html.includes('builder.js'), '3D builder script is linked');
+const builderJs = fs.readFileSync(path.join(__dirname, '../grillz-site/builder.js'), 'utf8');
+assert.ok(builderJs.includes('LatheGeometry'), 'teeth are lathed, not boxes');
+assert.ok(!builderJs.includes('BoxGeometry'), 'blocky boxes are gone');
 assert.ok(html.includes('240'), 'first-tooth price is on the page');
 assert.ok(html.includes('150'), 'extra-tooth price is on the page');
 
