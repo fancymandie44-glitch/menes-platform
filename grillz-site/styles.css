@@ -572,6 +572,12 @@ section {
   white-space: nowrap;
 }
 
+.price-was {
+  color: var(--gray-600);
+  font-weight: 500;
+  margin-right: 8px;
+}
+
 .badge {
   display: inline-block;
   background: var(--gold);
