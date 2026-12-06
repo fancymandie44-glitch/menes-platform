@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261205i">
+  <link rel="stylesheet" href="styles.css?v=20261205j">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 </head>
 <body>
@@ -528,33 +528,31 @@
         <div class="booking-copy reveal">
           <span class="section-label">Rendez-vous</span>
           <h2>Prise d’empreinte à domicile, remise des pièces une fois l’ouvrage achevé.</h2>
-          <p>Après sélection de votre configuration, un rendez-vous est fixé à votre adresse pour la prise d’empreinte. Les grillz, fabriqués en atelier, vous sont ensuite remis en personne. La réservation en ligne (Timespree) sera activée dès réception du lien ; d’ici là, utilisez le formulaire ou Instagram.</p>
+          <p>Après votre commande, consultez le calendrier public <strong>Grillz Mold by Menes</strong> (TimeTree) pour voir les disponibilités. TimeTree n’enregistre pas la réservation tout seul : indiquez le créneau souhaité dans le formulaire, l’atelier confirme.</p>
           <ul class="booking-points">
             <li>Empreinte à domicile</li>
             <li>Fabrication en atelier</li>
             <li>Remise en main propre</li>
           </ul>
-          <a class="btn btn-primary" id="timespreeCta" href="#contact" data-timespree="">Demander un rendez-vous</a>
-          <p class="booking-soon">Calendrier en ligne : lien Timespree (ou TimeTree) à insérer. En attendant : Instagram @menes_jewelry ou le formulaire ci-dessous.</p>
+          <div class="booking-actions">
+            <a class="btn btn-primary" id="timespreeCta" href="https://timetr.ee/p/menes_jewelry" data-timespree="https://timetr.ee/p/menes_jewelry" target="_blank" rel="noopener">Voir le calendrier</a>
+            <a class="btn btn-outline" href="#contact">Demander ce créneau</a>
+          </div>
+          <p class="booking-soon">Choisissez un moment libre sur TimeTree, puis envoyez la commande ci-dessous avec vos notes (jour, heure, adresse). Nous confirmons le rendez-vous.</p>
         </div>
-        <div class="calendar-shell reveal delay-1" aria-label="Calendrier de rendez-vous">
+        <div class="calendar-shell reveal delay-1">
           <div class="calendar-head">
-            <span class="calendar-month">Décembre 2026</span>
-            <span class="calendar-tag">Disponibilités</span>
+            <span class="calendar-month">Grillz Mold by Menes</span>
+            <span class="calendar-tag">TimeTree</span>
           </div>
-          <div class="calendar-weekdays" aria-hidden="true">
-            <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
-          </div>
-          <div class="calendar-days">
-            <span class="cal-pad"></span>
-            <span>1</span><span>2</span><span>3</span><span>4</span>
-            <span class="is-today">5</span>
-            <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
-            <span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span>
-            <span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span>
-            <span>27</span><span>28</span><span>29</span><span>30</span><span>31</span>
-          </div>
-          <p class="calendar-hint">L’heure du rendez-vous est confirmée par l’atelier.</p>
+          <iframe
+            class="calendar-embed"
+            title="Calendrier public Grillz Mold by Menes"
+            src="https://timetreeapp.com/public_calendars/menes_jewelry/embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+          <p class="calendar-hint">Calendrier public — consultation seulement. La confirmation passe par le formulaire.</p>
         </div>
       </div>
     </div>
@@ -566,7 +564,7 @@
         <div class="contact-info reveal">
           <span class="section-label">Commander</span>
           <h2>Commander</h2>
-          <p>Le bouton Commander sur un tarif ouvre ce formulaire, déjà rempli. Ajoutez vos notes. Un rendez-vous à domicile sera proposé pour la prise d’empreinte ; les pièces finies vous seront remises en main propre.</p>
+          <p>Le bouton Commander sur un tarif ouvre ce formulaire, déjà rempli. Ajoutez le créneau TimeTree dans les notes. L’atelier confirme le rendez-vous pour la prise d’empreinte ; les pièces finies vous sont remises en main propre.</p>
           <div class="contact-methods">
             <a href="https://www.instagram.com/menes_jewelry?igsh=NWpuaXR1YzMxYWt2&utm_source=qr" class="contact-method" target="_blank" rel="noopener">
               <span class="method-icon">IG</span>
@@ -658,6 +656,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=20261205i"></script>
+  <script src="app.js?v=20261205j"></script>
 </body>
 </html>

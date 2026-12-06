@@ -84,7 +84,10 @@ assert.ok(html.includes('sur demande'), '14k/18k 10+10 still TBD');
 assert.ok(!html.includes('3 800$'), 'old 6-top diamond prices are gone');
 
 assert.ok(html.includes('id="booking"'), 'booking / calendar section exists');
-assert.ok(html.includes('data-timespree'), 'Timespree placeholder is ready');
+assert.ok(html.includes('https://timetr.ee/p/menes_jewelry'), 'public TimeTree calendar is linked');
+assert.ok(html.includes('public_calendars/menes_jewelry/embed'), 'TimeTree calendar is embedded');
+assert.ok(html.includes('Nous confirmons'), 'copy says they request a slot and the atelier confirms');
+assert.ok(!html.includes('lien Timespree'), 'placeholder Timespree copy is gone');
 assert.ok(!html.includes('priceSearch'), 'useless search bar is gone');
 assert.ok(!html.includes('Je choisis'), 'fake choose-grillz button is gone');
 assert.ok(html.includes('data-order'), 'order buttons exist');
