@@ -320,6 +320,19 @@ a {
   letter-spacing: 0.1em;
 }
 
+.stat-karats {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.stat-karats span {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  min-width: 2.6em;
+}
+
 .stat-label {
   font-size: 0.7rem;
   color: var(--gray-400);
@@ -665,16 +678,35 @@ section {
 
 .diamond-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
-  align-items: center;
-  padding: 6px 0;
-  font-size: 0.8rem;
+  grid-template-columns: 3.25rem minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 0;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.diamond-row:last-child {
+  border-bottom: none;
+}
+
+.diamond-head {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-600);
+  padding-bottom: 6px;
+}
+
+.diamond-row > span:nth-child(2),
+.diamond-row > span:nth-child(3) {
+  text-align: right;
 }
 
 .karat-label {
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--gold-dark);
 }
