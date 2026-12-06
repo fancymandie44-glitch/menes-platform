@@ -1,5 +1,5 @@
 const { corsHeaders } = require('../lib/cors');
-const { notifySimple, brandShell, escHtml, resendConfigured } = require('../lib/notify');
+const { notifySimple, brandShell, escHtml, emailConfigured } = require('../lib/notify');
 const { allowRequest, clientIp, tooManyRequests } = require('../lib/rate-limit');
 
 exports.handler = async (event) => {
@@ -13,11 +13,11 @@ exports.handler = async (event) => {
     if (!allowRequest(`lead:${clientIp(event)}`, { limit: 8, windowMs: 60_000 })) {
       return tooManyRequests(headers);
     }
-    if (!resendConfigured()) {
+    if (!emailConfigured()) {
       return {
         statusCode: 503,
         headers,
-        body: JSON.stringify({ error: 'Service email non configuré. Contactez-nous sur Instagram.' }),
+        body: JSON.stringify({ error: 'Service email non configuré. Écrivez-nous à muccimenes@gmail.com.' }),
       };
     }
 
@@ -49,7 +49,11 @@ exports.handler = async (event) => {
       </table>`,
     });
 
+    const inbox = String(process.env.MERCHANT_EMAIL || process.env.NOTIFY_EMAIL || 'muccimenes@gmail.com')
+      .trim()
+      .toLowerCase();
     const sent = await notifySimple({
+      to: inbox,
       subject: `MENES Grillz · demande de ${name}`,
       html,
     });

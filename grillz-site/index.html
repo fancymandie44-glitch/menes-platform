@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261205h">
+  <link rel="stylesheet" href="styles.css?v=20261205i">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 </head>
 <body>
@@ -572,13 +572,21 @@
               <span class="method-icon">IG</span>
               <span>@menes_jewelry</span>
             </a>
+            <a href="mailto:muccimenes@gmail.com" class="contact-method">
+              <span class="method-icon">✉</span>
+              <span>muccimenes@gmail.com</span>
+            </a>
             <a href="mailto:mymenes2022@gmail.com" class="contact-method">
               <span class="method-icon">✉</span>
               <span>mymenes2022@gmail.com</span>
             </a>
           </div>
         </div>
-        <form class="contact-form reveal delay-1" id="orderForm" novalidate>
+        <form class="contact-form reveal delay-1" id="orderForm" name="grillz-order" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+          <input type="hidden" name="form-name" value="grillz-order">
+          <p class="honeypot" hidden>
+            <label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+          </p>
           <p class="order-summary" id="orderSummary" hidden></p>
           <input type="hidden" id="price" name="price" value="">
           <div class="form-row">
@@ -650,6 +658,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=20261205h"></script>
+  <script src="app.js?v=20261205i"></script>
 </body>
 </html>

@@ -149,6 +149,7 @@ function run() {
   const { ALLOWED_ORIGINS } = require(path.join(DIST, 'lib/cors.js'));
   assert(ALLOWED_ORIGINS.includes('https://mymenes.com'), 'CORS missing https://mymenes.com');
   assert(ALLOWED_ORIGINS.includes('https://www.mymenes.com'), 'CORS missing https://www.mymenes.com');
+  assert(ALLOWED_ORIGINS.includes('https://menesjewelrygrillzprice.netlify.app'), 'CORS missing grillz price site');
 
   const { mediaKeys } = require(path.join(DIST, 'api/media.js'));
   const keys = mediaKeys('menes', 'ef27c16f55add5fcccee');

@@ -130,28 +130,62 @@
     formNote.textContent = '';
     formNote.className = 'form-note';
 
-    try {
-      const response = await fetch((window.MENES_CONFIG?.API_BASE || 'https://boutiquemenes.netlify.app') + '/api/lead', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          name,
-          phone,
-          email,
-          collection,
-          karat,
-          config: price ? `${config} (${price})` : config,
-          message,
-          notes,
-          source: 'grillz-site',
-        }),
-      });
+    const payload = {
+      name,
+      phone,
+      email,
+      collection,
+      karat,
+      config: price ? `${config} (${price})` : config,
+      price,
+      message,
+      notes,
+      source: 'grillz-site',
+    };
 
+    async function postJson(url) {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'Erreur réseau');
+      return response.ok && result.ok !== false;
+    }
+
+    async function postNetlifyForm() {
+      const params = new URLSearchParams();
+      params.set('form-name', 'grillz-order');
+      Object.entries({
+        name,
+        phone,
+        email,
+        collection,
+        karat,
+        config: payload.config,
+        price,
+        message,
+        notes,
+        source: 'grillz-site',
+      }).forEach(([key, value]) => params.set(key, value == null ? '' : String(value)));
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: params.toString(),
+      });
+      return response.ok;
+    }
+
+    try {
+      const localOk = await postJson('/api/lead');
+      const formOk = localOk ? false : await postNetlifyForm();
+      const remoteOk = localOk || formOk
+        ? false
+        : await postJson((window.MENES_CONFIG?.API_BASE || 'https://boutiquemenes.netlify.app') + '/api/lead');
+
+      if (!localOk && !formOk && !remoteOk) {
+        throw new Error('envoi');
+      }
 
       form.reset();
       if (orderSummary) {
@@ -161,7 +195,7 @@
       formNote.textContent = 'Commande envoyée. Nous vous répondons sous 24 h.';
       formNote.className = 'form-note success';
     } catch {
-      formNote.textContent = 'Envoi impossible. Écrivez-nous sur Instagram @menes_jewelry.';
+      formNote.innerHTML = 'Envoi impossible. Écrivez-nous à <a href="mailto:muccimenes@gmail.com">muccimenes@gmail.com</a> ou Instagram @menes_jewelry.';
       formNote.className = 'form-note error';
     } finally {
       submitBtn.disabled = false;
