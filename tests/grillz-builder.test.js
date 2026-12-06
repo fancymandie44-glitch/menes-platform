@@ -55,7 +55,7 @@ assert.ok(html.includes('Natural <strong>1 250$</strong>'), '10k diamond 1-tooth
 assert.ok(html.includes('Lab <strong>750$</strong>'), '14k diamond 1-tooth lab is 750');
 assert.ok(html.includes('Natural <strong>1 320$</strong>'), '14k diamond 1-tooth natural is 1320');
 assert.ok(html.includes('Lab <strong>820$</strong>'), '18k diamond 1-tooth lab is 820');
-assert.ok(html.includes('Natural <strong>1 350$</strong>'), '18k diamond 1-tooth natural is 1350');
+assert.ok(html.includes('Natural <strong>1 360$</strong>'), '18k diamond 1-tooth natural is 1360');
 assert.ok(html.includes('6 dents haut'));
 assert.ok(html.includes('à venir'), 'multi-tooth diamond cells are TBD');
 assert.ok(!html.includes('3 800$'), 'old 6-top diamond prices are gone');
