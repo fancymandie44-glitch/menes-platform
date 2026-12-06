@@ -181,6 +181,40 @@ a {
   width: 100%;
 }
 
+.btn-order {
+  display: inline-block;
+  background: var(--black);
+  color: var(--white);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-order:hover {
+  background: var(--gold-dark);
+}
+
+.order-summary {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: var(--gray-100);
+  border: 1px solid var(--gold);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.diamond-card .btn-order,
+.silver-item .btn-order {
+  margin-top: 14px;
+  width: 100%;
+}
+
 /* ---- Hero ---- */
 .hero {
   position: relative;

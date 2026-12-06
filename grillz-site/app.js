@@ -67,10 +67,49 @@
     });
   });
 
-  // Order form — POST /api/lead (Resend)
   const form = document.getElementById('orderForm');
   const formNote = document.getElementById('formNote');
+  const orderSummary = document.getElementById('orderSummary');
   const submitBtn = form.querySelector('button[type="submit"]');
+
+  function goToOrder() {
+    const target = document.getElementById('contact');
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - 72;
+    window.scrollTo({ top, behavior: 'smooth' });
+    document.getElementById('notes')?.focus({ preventScroll: true });
+  }
+
+  document.querySelectorAll('[data-order]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const block = btn.closest('.pricing-block');
+      const karat =
+        btn.dataset.karat ||
+        block?.querySelector('.karat-tab.active')?.dataset.karat ||
+        '';
+      const row = btn.closest('tr');
+      let price = btn.dataset.price || '';
+      if (row && karat) {
+        const cell = row.querySelector(`td[data-karat="${karat}"]`);
+        if (cell) price = cell.textContent.replace(/\s+/g, ' ').trim();
+      }
+      const config = btn.dataset.config || '';
+      const collection = btn.dataset.collection || '';
+      const collectionEl = document.getElementById('collection');
+      const karatEl = document.getElementById('karat');
+      const configEl = document.getElementById('config');
+      const priceEl = document.getElementById('price');
+      if (collectionEl) collectionEl.value = collection;
+      if (karatEl && [...karatEl.options].some((o) => o.value === karat)) karatEl.value = karat;
+      if (configEl) configEl.value = config;
+      if (priceEl) priceEl.value = price;
+      if (orderSummary) {
+        orderSummary.hidden = false;
+        orderSummary.textContent = [config, karat, price].filter(Boolean).join(' · ');
+      }
+      goToOrder();
+    });
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -82,7 +121,9 @@
     const collection = data.get('collection');
     const karat = data.get('karat');
     const config = data.get('config') || 'Non spécifié';
-    const message = data.get('message') || '—';
+    const price = data.get('price') || '';
+    const notes = String(data.get('notes') || '').trim();
+    const message = notes || '—';
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Envoi en cours...';
@@ -102,8 +143,9 @@
           email,
           collection,
           karat,
-          config,
+          config: price ? `${config} (${price})` : config,
           message,
+          notes,
           source: 'grillz-site',
         }),
       });
@@ -112,14 +154,18 @@
       if (!response.ok) throw new Error(result.error || 'Erreur réseau');
 
       form.reset();
-      formNote.textContent = 'Demande envoyée. Nous vous répondons sous 24 h.';
+      if (orderSummary) {
+        orderSummary.hidden = true;
+        orderSummary.textContent = '';
+      }
+      formNote.textContent = 'Commande envoyée. Nous vous répondons sous 24 h.';
       formNote.className = 'form-note success';
     } catch {
       formNote.textContent = 'Envoi impossible. Écrivez-nous sur Instagram @menes_jewelry.';
       formNote.className = 'form-note error';
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Envoyer la demande';
+      submitBtn.textContent = 'Envoyer la commande';
     }
   });
 

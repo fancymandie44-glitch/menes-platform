@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261205f">
+  <link rel="stylesheet" href="styles.css?v=20261205g">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 </head>
 <body>
@@ -173,6 +173,7 @@
                 <th data-karat="10k">Or 10k</th>
                 <th data-karat="14k">Or 14k</th>
                 <th data-karat="18k">Or 18k</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -181,18 +182,21 @@
                 <td data-karat="10k">1 240$</td>
                 <td data-karat="14k"><s class="price-was">1 800$</s> 1 750$</td>
                 <td data-karat="18k"><s class="price-was">2 240$</s> 2 200$</td>
+                <td><button type="button" class="btn-order" data-order data-collection="set-complet" data-config="4 dents haut + 4 bas">Commander</button></td>
               </tr>
               <tr>
                 <td><strong>6 dents haut + 6 bas</strong> <span class="badge">Spécial 12 dents</span></td>
                 <td data-karat="10k"><s class="price-was">1 920$</s> 1 880$</td>
                 <td data-karat="14k"><s class="price-was">2 680$</s> 2 640$</td>
                 <td data-karat="18k"><s class="price-was">3 450$</s> 3 420$</td>
+                <td><button type="button" class="btn-order" data-order data-collection="set-complet" data-config="6 dents haut + 6 bas">Commander</button></td>
               </tr>
               <tr>
                 <td><strong>8 dents haut + 8 bas</strong> <span class="badge">Spécial 16 dents</span></td>
                 <td data-karat="10k"><s class="price-was">2 560$</s> 2 500$</td>
                 <td data-karat="14k"><s class="price-was">3 580$</s> 3 520$</td>
                 <td data-karat="18k"><s class="price-was">4 600$</s> 4 500$</td>
+                <td><button type="button" class="btn-order" data-order data-collection="set-complet" data-config="8 dents haut + 8 bas">Commander</button></td>
               </tr>
             </tbody>
           </table>
@@ -218,16 +222,17 @@
                 <th data-karat="10k">Or 10k</th>
                 <th data-karat="14k">Or 14k</th>
                 <th data-karat="18k">Or 18k</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>1 dent</td><td data-karat="10k">250$</td><td data-karat="14k">300$</td><td data-karat="18k">370$</td></tr>
-              <tr><td>2 dents</td><td data-karat="10k">400$</td><td data-karat="14k">540$</td><td data-karat="18k">660$</td></tr>
-              <tr><td>3 dents</td><td data-karat="10k">465$</td><td data-karat="14k">675$</td><td data-karat="18k">840$</td></tr>
-              <tr><td>4 dents</td><td data-karat="10k">620$</td><td data-karat="14k">900$</td><td data-karat="18k">1 120$</td></tr>
-              <tr><td>5 dents</td><td data-karat="10k">775$</td><td data-karat="14k">1 125$</td><td data-karat="18k">1 400$</td></tr>
-              <tr><td>6 dents</td><td data-karat="10k">960$</td><td data-karat="14k">1 330$</td><td data-karat="18k">1 700$</td></tr>
-              <tr><td>8 dents</td><td data-karat="10k">1 280$</td><td data-karat="14k">1 790$</td><td data-karat="18k">2 300$</td></tr>
+              <tr><td>1 dent</td><td data-karat="10k">250$</td><td data-karat="14k">300$</td><td data-karat="18k">370$</td><td><button type="button" class="btn-order" data-order data-collection="piece" data-config="1 dent, une arche">Commander</button></td></tr>
+              <tr><td>2 dents</td><td data-karat="10k">400$</td><td data-karat="14k">540$</td><td data-karat="18k">660$</td><td><button type="button" class="btn-order" data-order data-collection="piece" data-config="2 dents, une arche">Commander</button></td></tr>
+              <tr><td>3 dents</td><td data-karat="10k">465$</td><td data-karat="14k">675$</td><td data-karat="18k">840$</td><td><button type="button" class="btn-order" data-order data-collection="piece" data-config="3 dents, une arche">Commander</button></td></tr>
+              <tr><td>4 dents</td><td data-karat="10k">620$</td><td data-karat="14k">900$</td><td data-karat="18k">1 120$</td><td><button type="button" class="btn-order" data-order data-collection="piece" data-config="4 dents, une arche">Commander</button></td></tr>
+              <tr><td>5 dents</td><td data-karat="10k">775$</td><td data-karat="14k">1 125$</td><td data-karat="18k">1 400$</td><td><button type="button" class="btn-order" data-order data-collection="piece" data-config="5 dents, une arche">Commander</button></td></tr>
+              <tr><td>6 dents</td><td data-karat="10k">960$</td><td data-karat="14k">1 330$</td><td data-karat="18k">1 700$</td><td><button type="button" class="btn-order" data-order data-collection="piece" data-config="6 dents, une arche">Commander</button></td></tr>
+              <tr><td>8 dents</td><td data-karat="10k">1 280$</td><td data-karat="14k">1 790$</td><td data-karat="18k">2 300$</td><td><button type="button" class="btn-order" data-order data-collection="piece" data-config="8 dents, une arche">Commander</button></td></tr>
             </tbody>
           </table>
         </div>
@@ -260,6 +265,7 @@
                 <span>Natural <strong>1 360$</strong></span>
               </div>
             </div>
+            <button type="button" class="btn-order" data-order data-collection="diamant" data-config="1 dent iced-out">Commander</button>
           </div>
 
           <div class="diamond-card">
@@ -281,6 +287,7 @@
                 <span>Natural <strong>8 320$</strong></span>
               </div>
             </div>
+            <button type="button" class="btn-order" data-order data-collection="diamant" data-config="6 dents haut iced-out">Commander</button>
           </div>
 
           <div class="diamond-card highlight">
@@ -302,6 +309,7 @@
                 <span>Natural <strong>16 620$</strong></span>
               </div>
             </div>
+            <button type="button" class="btn-order" data-order data-collection="diamant" data-config="6 haut + 6 bas iced-out">Commander</button>
           </div>
 
           <div class="diamond-card highlight">
@@ -323,6 +331,7 @@
                 <span>Natural <strong>22 220$</strong></span>
               </div>
             </div>
+            <button type="button" class="btn-order" data-order data-collection="diamant" data-config="8 haut + 8 bas iced-out">Commander</button>
           </div>
 
           <div class="diamond-card highlight">
@@ -342,6 +351,7 @@
                 <span class="diamond-tbd">à venir</span>
               </div>
             </div>
+            <button type="button" class="btn-order" data-order data-collection="diamant" data-config="10 haut + 10 bas iced-out">Commander</button>
           </div>
         </div>
         <p class="pricing-note">10+10 en 14k et 18k : sur demande.</p>
@@ -356,34 +366,42 @@
           <div class="silver-item">
             <span class="silver-teeth">1 dent</span>
             <span class="silver-price">150$</span>
+            <button type="button" class="btn-order" data-order data-collection="argent" data-karat="argent" data-config="Argent 1 dent" data-price="150$">Commander</button>
           </div>
           <div class="silver-item">
             <span class="silver-teeth">2 dents</span>
             <span class="silver-price">250$</span>
+            <button type="button" class="btn-order" data-order data-collection="argent" data-karat="argent" data-config="Argent 2 dents" data-price="250$">Commander</button>
           </div>
           <div class="silver-item">
             <span class="silver-teeth">3 dents</span>
             <span class="silver-price">285$</span>
+            <button type="button" class="btn-order" data-order data-collection="argent" data-karat="argent" data-config="Argent 3 dents" data-price="285$">Commander</button>
           </div>
           <div class="silver-item">
             <span class="silver-teeth">4 dents</span>
             <span class="silver-price">380$</span>
+            <button type="button" class="btn-order" data-order data-collection="argent" data-karat="argent" data-config="Argent 4 dents" data-price="380$">Commander</button>
           </div>
           <div class="silver-item">
             <span class="silver-teeth">6 dents</span>
             <span class="silver-price">510$</span>
+            <button type="button" class="btn-order" data-order data-collection="argent" data-karat="argent" data-config="Argent 6 dents" data-price="510$">Commander</button>
           </div>
           <div class="silver-item">
             <span class="silver-teeth">6 + 6 (12 dents)</span>
             <span class="silver-price">1 000$</span>
+            <button type="button" class="btn-order" data-order data-collection="argent" data-karat="argent" data-config="Argent 6 + 6" data-price="1 000$">Commander</button>
           </div>
           <div class="silver-item">
             <span class="silver-teeth">8 dents</span>
             <span class="silver-price">760$</span>
+            <button type="button" class="btn-order" data-order data-collection="argent" data-karat="argent" data-config="Argent 8 dents" data-price="760$">Commander</button>
           </div>
           <div class="silver-item">
             <span class="silver-teeth">8 + 8 (16 dents)</span>
             <span class="silver-price"><s class="price-was">1 520$</s> 1 220$</span>
+            <button type="button" class="btn-order" data-order data-collection="argent" data-karat="argent" data-config="Argent 8 + 8" data-price="1 220$">Commander</button>
           </div>
         </div>
         <p class="pricing-note">6, 12 et 16 dents : tarifs set.</p>
@@ -516,8 +534,8 @@
       <div class="contact-grid">
         <div class="contact-info reveal">
           <span class="section-label">Commander</span>
-          <h2>Prêt pour vos grillz?</h2>
-          <p>Indiquez votre configuration. Un rendez-vous à domicile sera proposé pour la prise d’empreinte ; les grillz finis vous seront remis en main propre.</p>
+          <h2>Commander</h2>
+          <p>Le bouton Commander sur un tarif ouvre ce formulaire, déjà rempli. Ajoutez vos notes. Un rendez-vous à domicile sera proposé pour la prise d’empreinte ; les pièces finies vous seront remises en main propre.</p>
           <div class="contact-methods">
             <a href="https://www.instagram.com/menes_jewelry?igsh=NWpuaXR1YzMxYWt2&utm_source=qr" class="contact-method" target="_blank" rel="noopener">
               <span class="method-icon">IG</span>
@@ -530,6 +548,8 @@
           </div>
         </div>
         <form class="contact-form reveal delay-1" id="orderForm" novalidate>
+          <p class="order-summary" id="orderSummary" hidden></p>
+          <input type="hidden" id="price" name="price" value="">
           <div class="form-row">
             <div class="form-group">
               <label for="name">Nom</label>
@@ -573,10 +593,10 @@
             <input type="text" id="config" name="config" placeholder="Ex: 6 dents haut + 6 bas, or 14k">
           </div>
           <div class="form-group">
-            <label for="message">Message</label>
-            <textarea id="message" name="message" rows="4" placeholder="Détails, questions, style souhaité..."></textarea>
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="4" placeholder="Style, adresse de rendez-vous, disponibilité, précisions pour l’atelier…"></textarea>
           </div>
-          <button type="submit" class="btn btn-primary btn-full">Envoyer la demande</button>
+          <button type="submit" class="btn btn-primary btn-full">Envoyer la commande</button>
           <p class="form-note" id="formNote"></p>
         </form>
       </div>
@@ -599,6 +619,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=20261205f"></script>
+  <script src="app.js?v=20261205g"></script>
 </body>
 </html>
