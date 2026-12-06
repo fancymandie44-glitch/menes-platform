@@ -74,7 +74,9 @@ assert.ok(html.includes('Lab <strong>9 260$</strong>'), '14k diamond 6+6 lab is 
 assert.ok(html.includes('Natural <strong>15 980$</strong>'), '14k diamond 6+6 natural is 15980');
 assert.ok(html.includes('Lab <strong>9 980$</strong>'), '18k diamond 6+6 lab is 9980');
 assert.ok(html.includes('Natural <strong>16 620$</strong>'), '18k diamond 6+6 natural is 16620');
-assert.ok(html.includes('à venir'), '10+10 diamond still TBD');
+assert.ok(html.includes('Lab <strong>14 200$</strong>'), '10k diamond 10+10 lab is 14200');
+assert.ok(html.includes('Natural <strong>25 000$</strong>'), '10k diamond 10+10 natural is 25000');
+assert.ok(html.includes('à venir'), '14k/18k 10+10 still TBD');
 assert.ok(!html.includes('3 800$'), 'old 6-top diamond prices are gone');
 
 assert.ok(!fs.existsSync(path.join(__dirname, '../grillz-site/builder.js')), 'builder.js deleted');
