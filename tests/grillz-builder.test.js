@@ -56,8 +56,13 @@ assert.ok(html.includes('Lab <strong>750$</strong>'), '14k diamond 1-tooth lab i
 assert.ok(html.includes('Natural <strong>1 320$</strong>'), '14k diamond 1-tooth natural is 1320');
 assert.ok(html.includes('Lab <strong>820$</strong>'), '18k diamond 1-tooth lab is 820');
 assert.ok(html.includes('Natural <strong>1 360$</strong>'), '18k diamond 1-tooth natural is 1360');
-assert.ok(html.includes('6 dents haut'));
-assert.ok(html.includes('à venir'), 'multi-tooth diamond cells are TBD');
+assert.ok(html.includes('Lab <strong>4 320$</strong>'), '10k diamond 6-top lab is 4320');
+assert.ok(html.includes('Natural <strong>7 650$</strong>'), '10k diamond 6-top natural is 7650');
+assert.ok(html.includes('Lab <strong>4 640$</strong>'), '14k diamond 6-top lab is 4640');
+assert.ok(html.includes('Natural <strong>8 000$</strong>'), '14k diamond 6-top natural is 8000');
+assert.ok(html.includes('Lab <strong>5 000$</strong>'), '18k diamond 6-top lab is 5000');
+assert.ok(html.includes('Natural <strong>8 320$</strong>'), '18k diamond 6-top natural is 8320');
+assert.ok(html.includes('à venir'), 'remaining diamond sets are TBD');
 assert.ok(!html.includes('3 800$'), 'old 6-top diamond prices are gone');
 
 assert.ok(!fs.existsSync(path.join(__dirname, '../grillz-site/builder.js')), 'builder.js deleted');
