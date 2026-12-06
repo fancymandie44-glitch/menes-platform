@@ -130,7 +130,7 @@ exports.handler = async (event) => {
       return { statusCode: 400, headers: h, body: JSON.stringify({ error: 'Nom, email et téléphone requis' }) };
     }
 
-    const fields = { name, email, phone, collection, karat, config, price, message, source };
+    const fields = { name, email, phone, collection, karat, config, price, message, notes: message, source };
     const subject = `MENES Grillz · commande de ${name}`;
     const html = `<h1>Nouvelle commande grillz</h1>
       <table>
