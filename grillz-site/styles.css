@@ -181,6 +181,40 @@ a {
   width: 100%;
 }
 
+.btn-order {
+  display: inline-block;
+  background: var(--black);
+  color: var(--white);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-order:hover {
+  background: var(--gold-dark);
+}
+
+.order-summary {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: var(--gray-100);
+  border: 1px solid var(--gold);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.diamond-card .btn-order,
+.silver-item .btn-order {
+  margin-top: 14px;
+  width: 100%;
+}
+
 /* ---- Hero ---- */
 .hero {
   position: relative;
@@ -284,6 +318,19 @@ a {
   font-family: var(--font-display);
   font-size: 1.25rem;
   letter-spacing: 0.1em;
+}
+
+.stat-karats {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.stat-karats span {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+  min-width: 2.6em;
 }
 
 .stat-label {
@@ -572,6 +619,12 @@ section {
   white-space: nowrap;
 }
 
+.price-was {
+  color: var(--gray-600);
+  font-weight: 500;
+  margin-right: 8px;
+}
+
 .badge {
   display: inline-block;
   background: var(--gold);
@@ -625,18 +678,43 @@ section {
 
 .diamond-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
-  align-items: center;
-  padding: 6px 0;
-  font-size: 0.8rem;
+  grid-template-columns: 3.25rem minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 0;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.diamond-row:last-child {
+  border-bottom: none;
+}
+
+.diamond-head {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-600);
+  padding-bottom: 6px;
+}
+
+.diamond-row > span:nth-child(2),
+.diamond-row > span:nth-child(3) {
+  text-align: right;
 }
 
 .karat-label {
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--gold-dark);
+}
+
+.diamond-tbd {
+  font-size: 0.85rem;
+  color: var(--gray-600);
+  margin: 0;
 }
 
 .diamond-row strong {
@@ -1060,5 +1138,176 @@ section {
 
   .contact-form {
     padding: 20px;
+  }
+}
+
+/* ---- Price search / jumps ---- */
+.price-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: flex-end;
+  margin-bottom: 36px;
+  padding: 20px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  background: var(--gray-100);
+}
+
+.price-search-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.price-search-wrap input {
+  font: 500 1rem var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.price-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.price-jumps a {
+  padding: 8px 14px;
+  border: 1px solid var(--gray-200);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--white);
+}
+
+.price-jumps a:hover {
+  border-color: var(--gold);
+  color: var(--gold-dark);
+}
+
+.price-search-empty {
+  width: 100%;
+  margin: 0;
+  color: var(--gray-600);
+  font-size: 0.9rem;
+}
+
+.pricing-block.is-hidden,
+.diamond-card.is-hidden,
+.silver-item.is-hidden {
+  display: none;
+}
+
+/* ---- Booking / calendar ---- */
+.booking {
+  background: var(--black);
+  color: var(--white);
+}
+
+.booking .section-label {
+  color: var(--gold);
+}
+
+.booking-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.booking-copy h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  margin: 12px 0 16px;
+}
+
+.booking-copy p {
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 36em;
+}
+
+.booking-points {
+  margin: 20px 0 24px;
+  padding-left: 18px;
+  color: var(--gold-light);
+}
+
+.booking-soon {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--gray-400);
+}
+
+.booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.calendar-shell {
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 16px 16px 8px;
+  overflow: hidden;
+}
+
+.calendar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+
+.calendar-month {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+}
+
+.calendar-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.calendar-embed {
+  display: block;
+  width: 100%;
+  height: 560px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.calendar-hint {
+  margin: 12px 0 8px;
+  font-size: 0.85rem;
+  color: var(--gray-400);
+}
+
+.booking .btn-outline {
+  color: var(--white);
+  border-color: #555;
+}
+
+@media (max-width: 900px) {
+  .booking-grid {
+    grid-template-columns: 1fr;
   }
 }

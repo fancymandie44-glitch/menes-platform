@@ -14,6 +14,7 @@ copy /Y grillz-site\styles.css "%OUT%\styles.css" >nul
 copy /Y grillz-site\app.js "%OUT%\app.js" >nul
 copy /Y grillz-site\netlify.toml "%OUT%\netlify.toml" >nul
 copy /Y grillz-site\_redirects "%OUT%\_redirects" >nul
+xcopy /E /I /Y grillz-site\netlify "%OUT%\netlify" >nul
 copy /Y grillz-site\assets\*.* "%OUT%\assets\" >nul
 
 echo.
