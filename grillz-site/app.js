@@ -36,6 +36,32 @@
 
   revealEls.forEach((el) => observer.observe(el));
 
+  const priceSearch = document.getElementById('priceSearch');
+  const priceEmpty = document.getElementById('priceSearchEmpty');
+  const findBlocks = document.querySelectorAll('[data-find]');
+  if (priceSearch) {
+    priceSearch.addEventListener('input', () => {
+      const q = priceSearch.value.trim().toLowerCase();
+      let shown = 0;
+      findBlocks.forEach((block) => {
+        const hit = !q || block.textContent.toLowerCase().includes(q);
+        block.classList.toggle('is-hidden', !hit);
+        if (hit) shown += 1;
+      });
+      if (priceEmpty) priceEmpty.hidden = shown !== 0;
+    });
+  }
+
+  const timespreeCta = document.getElementById('timespreeCta');
+  if (timespreeCta) {
+    const url = timespreeCta.getAttribute('data-timespree') || '';
+    if (url) {
+      timespreeCta.href = url;
+      timespreeCta.target = '_blank';
+      timespreeCta.rel = 'noopener';
+    }
+  }
+
   // Karat tab filtering (mobile highlight)
   document.querySelectorAll('.karat-tabs').forEach((tabGroup) => {
     const targetId = tabGroup.dataset.target;

@@ -79,6 +79,13 @@ assert.ok(html.includes('Natural <strong>25 000$</strong>'), '10k diamond 10+10 
 assert.ok(html.includes('à venir'), '14k/18k 10+10 still TBD');
 assert.ok(!html.includes('3 800$'), 'old 6-top diamond prices are gone');
 
+assert.ok(html.includes('id="booking"'), 'booking / calendar section exists');
+assert.ok(html.includes('data-timespree'), 'Timespree placeholder is ready');
+assert.ok(html.includes('priceSearch'), 'price search exists');
+assert.ok(html.includes('On vient chez vous') || html.includes('On se déplace'), 'travel-to-client copy');
+assert.ok(html.includes('on vous ramène') || html.includes('On vous les ramène'));
+assert.ok(!html.includes('id="builder"'));
+
 assert.ok(!fs.existsSync(path.join(__dirname, '../grillz-site/builder.js')), 'builder.js deleted');
 
 console.log('ok: grillz 8-tooth and 16-tooth specials, no 3D');
