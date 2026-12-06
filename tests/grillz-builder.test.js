@@ -81,7 +81,8 @@ assert.ok(!html.includes('3 800$'), 'old 6-top diamond prices are gone');
 
 assert.ok(html.includes('id="booking"'), 'booking / calendar section exists');
 assert.ok(html.includes('data-timespree'), 'Timespree placeholder is ready');
-assert.ok(html.includes('priceSearch'), 'price search exists');
+assert.ok(!html.includes('priceSearch'), 'useless search bar is gone');
+assert.ok(!html.includes('Je choisis'), 'fake choose-grillz button is gone');
 assert.ok(html.includes('prise d’empreinte') || html.includes('Prise d’empreinte'), 'in-home impression copy');
 assert.ok(html.includes('main propre'), 'finished pieces delivered in person');
 assert.ok(!html.includes('id="builder"'));

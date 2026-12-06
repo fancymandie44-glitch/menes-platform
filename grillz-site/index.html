@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261205d">
+  <link rel="stylesheet" href="styles.css?v=20261205e">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 </head>
 <body>
@@ -155,23 +155,8 @@
         <p>Prix en CAD. Les sets 6+6 et 8+8 sont les plus demandés.</p>
       </div>
 
-      <div class="price-tools reveal" id="price-tools">
-        <label class="price-search-wrap" for="priceSearch">
-          <span>Chercher</span>
-          <input type="search" id="priceSearch" placeholder="Ex. 6 dents, 14k, diamant, argent…" autocomplete="off">
-        </label>
-        <nav class="price-jumps" aria-label="Aller à une gamme">
-          <a href="#sets-complets">Sets</a>
-          <a href="#pieces">Pièces</a>
-          <a href="#diamants">Diamants</a>
-          <a href="#argent">Argent</a>
-          <a href="#booking">Rendez-vous</a>
-        </nav>
-        <p class="price-search-empty" id="priceSearchEmpty" hidden>Aucun tarif ne correspond. Essayez « 6 », « 10k » ou « diamant ».</p>
-      </div>
-
       <!-- Sets complets -->
-      <div class="pricing-block reveal" id="sets-complets" data-find>
+      <div class="pricing-block reveal" id="sets-complets">
         <div class="pricing-block-header">
           <h3>Sets complets <span class="subtitle">Haut + Bas</span></h3>
           <div class="karat-tabs" data-target="sets-table">
@@ -216,7 +201,7 @@
       </div>
 
       <!-- Pièces individuelles -->
-      <div class="pricing-block reveal" id="pieces" data-find>
+      <div class="pricing-block reveal" id="pieces">
         <div class="pricing-block-header">
           <h3>Pièces individuelles <span class="subtitle">Haut ou bas</span></h3>
           <div class="karat-tabs" data-target="pieces-table">
@@ -250,7 +235,7 @@
       </div>
 
       <!-- Diamants -->
-      <div class="pricing-block reveal featured-block" id="diamants" data-find>
+      <div class="pricing-block reveal featured-block" id="diamants">
         <div class="pricing-block-header">
           <h3>Grillz diamants <span class="subtitle">Iced-out</span></h3>
         </div>
@@ -363,7 +348,7 @@
       </div>
 
       <!-- Argent -->
-      <div class="pricing-block reveal" id="argent" data-find>
+      <div class="pricing-block reveal" id="argent">
         <div class="pricing-block-header">
           <h3>Argent sterling</h3>
         </div>
@@ -520,8 +505,7 @@
             <span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span>
             <span>27</span><span>28</span><span>29</span><span>30</span><span>31</span>
           </div>
-          <p class="calendar-hint">Sélectionnez d’abord votre configuration, puis demandez un créneau. L’heure est confirmée par l’atelier.</p>
-          <a class="btn btn-outline btn-full" href="#pricing">Je choisis d’abord mes grillz</a>
+          <p class="calendar-hint">L’heure du rendez-vous est confirmée par l’atelier.</p>
         </div>
       </div>
     </div>
@@ -615,6 +599,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=20261205d"></script>
+  <script src="app.js?v=20261205e"></script>
 </body>
 </html>
