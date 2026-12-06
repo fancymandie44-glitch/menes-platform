@@ -62,6 +62,12 @@ assert.ok(html.includes('Lab <strong>4 640$</strong>'), '14k diamond 6-top lab i
 assert.ok(html.includes('Natural <strong>8 000$</strong>'), '14k diamond 6-top natural is 8000');
 assert.ok(html.includes('Lab <strong>5 000$</strong>'), '18k diamond 6-top lab is 5000');
 assert.ok(html.includes('Natural <strong>8 320$</strong>'), '18k diamond 6-top natural is 8320');
+assert.ok(html.includes('Lab <strong>11 500$</strong>'), '10k diamond 8+8 lab is 11500');
+assert.ok(html.includes('Natural <strong>20 400$</strong>'), '10k diamond 8+8 natural is 20400');
+assert.ok(html.includes('Lab <strong>12 440$</strong>'), '14k diamond 8+8 lab is 12440');
+assert.ok(html.includes('Natural <strong>21 300$</strong>'), '14k diamond 8+8 natural is 21300');
+assert.ok(html.includes('Lab <strong>13 330$</strong>'), '18k diamond 8+8 lab is 13330');
+assert.ok(html.includes('Natural <strong>22 220$</strong>'), '18k diamond 8+8 natural is 22220');
 assert.ok(html.includes('à venir'), 'remaining diamond sets are TBD');
 assert.ok(!html.includes('3 800$'), 'old 6-top diamond prices are gone');
 
