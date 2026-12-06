@@ -107,18 +107,6 @@ async function sendBoutique(payload) {
   return { ok: res.ok && data.ok !== false, provider: 'boutique' };
 }
 
-async function remember(payload) {
-  try {
-    const { getStore } = require('@netlify/blobs');
-    const store = getStore('grillz-orders');
-    const id = `${Date.now()}-${String(payload.email || 'lead').replace(/[^a-z0-9@._-]/gi, '').slice(0, 40)}`;
-    await store.setJSON(id, { ...payload, receivedAt: new Date().toISOString() });
-    return { ok: true, provider: 'blobs' };
-  } catch {
-    return { ok: false };
-  }
-}
-
 exports.handler = async (event) => {
   const h = headers();
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: h, body: '' };
@@ -172,7 +160,6 @@ exports.handler = async (event) => {
 
     attempts.push(await sendNetlifyForm(fields));
     attempts.push(await sendBoutique({ ...fields, notes: message }));
-    attempts.push(await remember(fields));
 
     const delivered = attempts.filter((a) => a && a.ok).map((a) => a.provider);
     if (!delivered.length) {
