@@ -68,7 +68,13 @@ assert.ok(html.includes('Lab <strong>12 440$</strong>'), '14k diamond 8+8 lab is
 assert.ok(html.includes('Natural <strong>21 300$</strong>'), '14k diamond 8+8 natural is 21300');
 assert.ok(html.includes('Lab <strong>13 330$</strong>'), '18k diamond 8+8 lab is 13330');
 assert.ok(html.includes('Natural <strong>22 220$</strong>'), '18k diamond 8+8 natural is 22220');
-assert.ok(html.includes('à venir'), 'remaining diamond sets are TBD');
+assert.ok(html.includes('Lab <strong>8 620$</strong>'), '10k diamond 6+6 lab is 8620');
+assert.ok(html.includes('Natural <strong>15 280$</strong>'), '10k diamond 6+6 natural is 15280');
+assert.ok(html.includes('Lab <strong>9 260$</strong>'), '14k diamond 6+6 lab is 9260');
+assert.ok(html.includes('Natural <strong>15 980$</strong>'), '14k diamond 6+6 natural is 15980');
+assert.ok(html.includes('Lab <strong>9 980$</strong>'), '18k diamond 6+6 lab is 9980');
+assert.ok(html.includes('Natural <strong>16 620$</strong>'), '18k diamond 6+6 natural is 16620');
+assert.ok(html.includes('à venir'), '10+10 diamond still TBD');
 assert.ok(!html.includes('3 800$'), 'old 6-top diamond prices are gone');
 
 assert.ok(!fs.existsSync(path.join(__dirname, '../grillz-site/builder.js')), 'builder.js deleted');
