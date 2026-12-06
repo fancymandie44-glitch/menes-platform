@@ -645,6 +645,12 @@ section {
   color: var(--gold-dark);
 }
 
+.diamond-tbd {
+  font-size: 0.85rem;
+  color: var(--gray-600);
+  margin: 0;
+}
+
 .diamond-row strong {
   color: var(--black);
   margin-left: 4px;
