@@ -263,7 +263,7 @@
       },
       pairCount: 2,
       pairOptions: PAIR_OPTIONS,
-      limit: 5,
+      limit: 2,
       hat: true,
       hatOptions: HAT_OPTIONS.filter((h) => !h.virtual),
       defaultHatId: 'orange',
@@ -317,7 +317,7 @@
       hat: true,
       hatOptions: HAT_OPTIONS,
       defaultHatId: 'camo',
-      limit: 2,
+      limit: 0,
       sizes: [],
       stock: null,
       allowDuplicatePairs: true,
@@ -388,6 +388,11 @@
   function bundleRemaining(store, bundle) {
     const limit = bundleLimit(bundle);
     if (limit == null) return Infinity;
+    const override = store?.bundles?.remaining;
+    if (override && Object.prototype.hasOwnProperty.call(override, bundle.id)) {
+      const n = Number(override[bundle.id]);
+      if (Number.isFinite(n)) return Math.max(0, n);
+    }
     if (store?.bundles?.soldOut && Object.prototype.hasOwnProperty.call(store.bundles.soldOut, bundle.id) && !Array.isArray(store.orders)) {
       return store.bundles.soldOut[bundle.id] ? 0 : 1;
     }
