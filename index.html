@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/shop.css?v=20261108x">
+  <link rel="stylesheet" href="/shop.css?v=20261217socks">
   <script>
     // Prefer English before shop.js loads (avoids French flash)
     try {
@@ -45,6 +45,33 @@
       <button id="cartBtn" class="cart-btn"><span data-i18n="cart">Cart</span> (<span id="cartCount">0</span>)</button>
     </div>
   </nav>
+
+  <a id="promoBanner" class="promo-banner" href="/bundle/7even-socks" aria-label="7even Socks a Week — Shop now">
+    <img class="promo-banner-img" src="/images/menes-essentials-banner.jpg" alt="MENES Everyday Essentials — 7even Socks a Week" width="1024" height="390" fetchpriority="high">
+    <span class="promo-banner-overlay">
+      <span class="promo-banner-btn" id="promoBannerBtn">Shop now</span>
+      <span class="promo-banner-ship" id="promoDelivery"></span>
+    </span>
+  </a>
+  <script>
+    (function () {
+      try {
+        var lang = 'en';
+        var ls = localStorage.getItem('menes_lang_v2');
+        if (ls === 'fr' || ls === 'en') lang = ls;
+        var days = 3, d = new Date(), added = 0;
+        while (added < days) { d.setDate(d.getDate() + 1); var wd = d.getDay(); if (wd !== 0 && wd !== 6) added++; }
+        var locale = lang === 'fr' ? 'fr-CA' : 'en-CA';
+        var dateStr = d.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' });
+        var ship = document.getElementById('promoDelivery');
+        var btn = document.getElementById('promoBannerBtn');
+        if (btn) btn.textContent = lang === 'fr' ? 'Magasiner' : 'Shop now';
+        if (ship) ship.textContent = lang === 'fr'
+          ? ('Commande aujourd\u2019hui \u2014 re\u00e7ois-la d\u2019ici ' + dateStr + ' \u00b7 livraison ' + days + ' jours')
+          : ('Order today \u2014 get it by ' + dateStr + ' \u00b7 ' + days + '-day shipping');
+      } catch (e) {}
+    })();
+  </script>
 
   <header class="hero" id="heroSection">
     <div class="hero-bg" id="heroBg">

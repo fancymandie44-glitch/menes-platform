@@ -131,8 +131,55 @@
   const KULTUR_DEAL = dealCopy(KULTUR_STEPS_COMPARE, 34.99);
   const ESSENTIALS_DEAL = dealCopy(ESSENTIALS_COMPARE, 99.99);
   const HOLIDAY_DEAL = dealCopy(HOLIDAY_COMPARE, 329.99);
+  const SEVEN_COMPARE = cad(UNIT_PRICES.pairColor * 7);
+  const SEVEN_DEAL = dealCopy(SEVEN_COMPARE, 59.99);
 
   const BUNDLES = [
+    {
+      id: 'bundle-7even-socks',
+      slug: '7even-socks',
+      published: true,
+      featured: true,
+      kind: 'builder',
+      order: 4,
+      badge: { fr: 'Nouveau', en: 'New' },
+      name: { fr: '7EVEN SOCKS A WEEK', en: '7EVEN SOCKS A WEEK' },
+      tagline: {
+        fr: '7 paires. Une pour chaque jour de la semaine.',
+        en: '7 pairs. One for each day of the week.',
+      },
+      description: {
+        fr: `7 paires de chaussettes MENES premium, une pour chaque jour. Compose ta semaine. ${SEVEN_DEAL.fr}`,
+        en: `7 pairs of premium MENES socks, one for each day. Build your week. ${SEVEN_DEAL.en}`,
+      },
+      seoTitle: {
+        fr: '7EVEN SOCKS A WEEK | 7 paires MENES, une par jour',
+        en: '7EVEN SOCKS A WEEK | 7 MENES pairs, one a day',
+      },
+      seoDescription: {
+        fr: '7EVEN SOCKS A WEEK MENES. 7 paires de chaussettes premium, une pour chaque jour de la semaine.',
+        en: 'MENES 7EVEN SOCKS A WEEK. 7 pairs of premium socks, one for each day of the week.',
+      },
+      image: '/images/menes-essentials-banner.jpg',
+      price: 59.99,
+      comparePrice: SEVEN_COMPARE,
+      currency: 'CAD',
+      urgency: { fr: 'Essentiel du quotidien', en: 'Everyday essential' },
+      highlights: {
+        fr: ['7 paires de couleur au choix', 'Une pour chaque jour', SEVEN_DEAL.hitFr],
+        en: ['7 color pairs of your choice', 'One for each day', SEVEN_DEAL.hitEn],
+      },
+      included: {
+        fr: ['7 paires de couleur au choix'],
+        en: ['7 color pairs of your choice'],
+      },
+      pairCount: 7,
+      pairOptions: COLOR_PAIR_OPTIONS,
+      sizes: [],
+      limit: null,
+      stock: null,
+      allowDuplicatePairs: true,
+    },
     {
       id: 'bundle-kultur-steps',
       slug: 'kultur-steps',

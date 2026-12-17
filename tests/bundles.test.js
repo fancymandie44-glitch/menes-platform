@@ -18,7 +18,9 @@ assert.ok(bundles.canPurchase(bundles.bySlug('essentials'), LIVE));
 assert.ok(bundles.countdownParts(LOCKED).days >= 0);
 assert.ok(bundles.countdownParts(LIVE).live);
 
-assert.ok(bundles.BUNDLES.length === 3, 'three bundles');
+assert.ok(bundles.BUNDLES.length === 4, 'four bundles');
+assert.ok(bundles.isReady(bundles.bySlug('7even-socks')), '7even socks pack must be sellable');
+assert.strictEqual(bundles.bySlug('7even-socks').pairCount, 7);
 assert.strictEqual(bundles.bySlug('kultur-steps').kind, 'builder');
 assert.strictEqual(bundles.bySlug('kultur-steps').pairCount, 2);
 assert.strictEqual(bundles.bySlug('kultur-steps').fixedPairId, 'kultur');

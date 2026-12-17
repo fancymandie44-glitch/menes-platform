@@ -1514,3 +1514,25 @@ body.scroll-locked .checkout-pay-dock {
 .consent-bar p { margin: 0; max-width: 52rem; color: #b8b5ae; }
 .consent-actions { display: flex; gap: 8px; }
 
+/* Promo header banner (7even Socks a Week) */
+.promo-banner { position: relative; display: block; width: 100%; background: var(--black); line-height: 0; overflow: hidden; }
+.promo-banner-img { display: block; width: 100%; height: auto; }
+.promo-banner-overlay {
+  position: absolute; left: 0; right: 0; bottom: clamp(14px, 4.5vw, 44px);
+  display: flex; flex-direction: column; align-items: center; gap: 10px; line-height: 1.3; text-align: center; padding: 0 16px;
+}
+.promo-banner-btn {
+  display: inline-block; padding: 13px 34px; background: var(--gold); color: var(--black);
+  font-family: var(--font-display); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase;
+  border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: transform 0.2s, background 0.2s;
+}
+.promo-banner:hover .promo-banner-btn { background: var(--white); transform: translateY(-2px); }
+.promo-banner-ship {
+  display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; color: var(--white);
+  background: rgba(5,5,5,0.62); padding: 5px 12px; border-radius: 999px; backdrop-filter: blur(2px);
+}
+@media (max-width: 600px) {
+  .promo-banner-btn { padding: 10px 22px; font-size: 0.72rem; }
+  .promo-banner-ship { font-size: 0.64rem; }
+}
+
