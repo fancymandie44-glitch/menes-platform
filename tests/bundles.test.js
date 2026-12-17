@@ -20,7 +20,8 @@ assert.ok(bundles.countdownParts(LIVE).live);
 
 assert.ok(bundles.BUNDLES.length === 4, 'four bundles');
 assert.ok(bundles.isReady(bundles.bySlug('7even-socks')), '7even socks pack must be sellable');
-assert.strictEqual(bundles.bySlug('7even-socks').pairCount, 7);
+assert.strictEqual(bundles.bySlug('7even-socks').price, 59.99);
+assert.notStrictEqual(bundles.bySlug('7even-socks').kind, 'builder', '7even is a fixed pack, no pair picking');
 assert.strictEqual(bundles.bySlug('kultur-steps').kind, 'builder');
 assert.strictEqual(bundles.bySlug('kultur-steps').pairCount, 2);
 assert.strictEqual(bundles.bySlug('kultur-steps').fixedPairId, 'kultur');

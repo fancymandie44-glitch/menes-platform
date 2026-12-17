@@ -140,7 +140,7 @@
       slug: '7even-socks',
       published: true,
       featured: true,
-      kind: 'builder',
+      kind: 'pack',
       order: 4,
       badge: { fr: 'Nouveau', en: 'New' },
       name: { fr: '7EVEN SOCKS A WEEK', en: '7EVEN SOCKS A WEEK' },
@@ -149,8 +149,8 @@
         en: '7 pairs. One for each day of the week.',
       },
       description: {
-        fr: `7 paires de chaussettes MENES premium, une pour chaque jour. Compose ta semaine. ${SEVEN_DEAL.fr}`,
-        en: `7 pairs of premium MENES socks, one for each day. Build your week. ${SEVEN_DEAL.en}`,
+        fr: `L'ensemble complet : 7 paires de chaussettes MENES premium, une dans chaque couleur, une pour chaque jour de la semaine. ${SEVEN_DEAL.fr}`,
+        en: `The full set: 7 pairs of premium MENES socks, one in every color, one for each day of the week. ${SEVEN_DEAL.en}`,
       },
       seoTitle: {
         fr: '7EVEN SOCKS A WEEK | 7 paires MENES, une par jour',
@@ -166,19 +166,16 @@
       currency: 'CAD',
       urgency: { fr: 'Essentiel du quotidien', en: 'Everyday essential' },
       highlights: {
-        fr: ['7 paires de couleur au choix', 'Une pour chaque jour', SEVEN_DEAL.hitFr],
-        en: ['7 color pairs of your choice', 'One for each day', SEVEN_DEAL.hitEn],
+        fr: ['7 paires incluses', 'Une couleur par jour', SEVEN_DEAL.hitFr],
+        en: ['7 pairs included', 'One color a day', SEVEN_DEAL.hitEn],
       },
       included: {
-        fr: ['7 paires de couleur au choix'],
-        en: ['7 color pairs of your choice'],
+        fr: ['7 paires MENES — une dans chaque couleur (noir, jaune, rouge, vert, violet, cyan, rose)'],
+        en: ['7 MENES pairs — one in each color (black, yellow, red, green, purple, cyan, pink)'],
       },
-      pairCount: 7,
-      pairOptions: COLOR_PAIR_OPTIONS,
       sizes: [],
       limit: null,
       stock: null,
-      allowDuplicatePairs: true,
     },
     {
       id: 'bundle-kultur-steps',
