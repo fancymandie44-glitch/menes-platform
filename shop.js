@@ -165,6 +165,8 @@ const I18N = {
     sold_out: 'Épuisé',
     sold_out_variant: 'Cette variante est épuisée',
     stock_limit: 'Stock insuffisant (max {n})',
+    shop_now: 'Magasiner maintenant',
+    delivery_estimate: 'Commande aujourd’hui — reçois-la d’ici {date} · livraison {n} jours',
     wishlist: 'Favoris',
     wishlist_empty: 'Aucun favori pour le moment',
     wishlist_add: 'Ajouté aux favoris',
@@ -286,6 +288,8 @@ const I18N = {
     sold_out: 'Sold out',
     sold_out_variant: 'This option is sold out',
     stock_limit: 'Not enough stock (max {n})',
+    shop_now: 'Shop now',
+    delivery_estimate: 'Order today — get it by {date} · {n}-day shipping',
     wishlist: 'Wishlist',
     wishlist_empty: 'No saved items yet',
     wishlist_add: 'Added to wishlist',
@@ -546,6 +550,14 @@ function renderShippingBar() {
   const bar = document.getElementById('cartShippingBar');
   const text = document.getElementById('cartShippingText');
   const fill = document.getElementById('cartShippingFill');
+
+  const deliveryEl = document.getElementById('cartDelivery');
+  if (deliveryEl) {
+    const dText = cart.length ? deliveryEstimateText() : '';
+    deliveryEl.textContent = dText;
+    deliveryEl.classList.toggle('hidden', !dText);
+  }
+
   if (!bar || !text || !fill) return;
 
   if (!cart.length) {
@@ -570,6 +582,166 @@ function renderShippingBar() {
   }
 }
 
+/* ---------- Delivery estimate ("Order today, get it by …") ---------- */
+function deliveryDaysSetting() {
+  const n = Number(storeData?.site?.deliveryDays);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : 3;
+}
+
+// Adds `days` business days (skipping weekends) to a start date.
+function estimatedDeliveryDate(days = deliveryDaysSetting(), from = new Date()) {
+  const d = new Date(from);
+  let added = 0;
+  while (added < days) {
+    d.setDate(d.getDate() + 1);
+    const wd = d.getDay();
+    if (wd !== 0 && wd !== 6) added += 1;
+  }
+  return d;
+}
+
+function deliveryEstimateText() {
+  if (storeData?.site?.deliveryEstimate === false) return '';
+  const days = deliveryDaysSetting();
+  const date = estimatedDeliveryDate(days);
+  const locale = currentLang === 'en' ? 'en-CA' : 'fr-CA';
+  const dateStr = date.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' });
+  return tFill('delivery_estimate', { date: dateStr, n: days });
+}
+
+/* ---------- Hero slider ---------- */
+let heroSlideTimer = null;
+
+function resolveSlideLink(sl) {
+  if (!sl) return '#products';
+  if (sl.productId) return `#product-${encodeURIComponent(sl.productId)}`;
+  if (sl.link) return sl.link;
+  return '#products';
+}
+
+function heroSlideHTML(sl, i) {
+  const img = sl.image
+    ? `<img class="hero-slide-img" src="${esc(sl.image)}" alt="${esc(sl.alt || sl.title || 'MENES')}"${i === 0 ? '' : ' loading="lazy"'}>`
+    : '';
+  const hasText = sl.title || sl.subtitle || sl.tag;
+  const textBlock = hasText ? `
+    ${sl.tag ? `<p class="hero-tag">${esc(sl.tag)}</p>` : ''}
+    ${sl.title ? `<h2 class="hero-slide-title">${esc(sl.title)}</h2>` : ''}
+    ${sl.subtitle ? `<p class="hero-slide-sub">${esc(sl.subtitle)}</p>` : ''}` : '';
+  const ctaText = sl.cta === false ? '' : (typeof sl.cta === 'string' && sl.cta.trim() ? sl.cta : t('shop_now'));
+  const cta = ctaText
+    ? `<a class="hero-cta hero-slide-cta" href="${esc(resolveSlideLink(sl))}">${esc(ctaText)}</a>`
+    : '';
+  return `
+    <div class="hero-slide${i === 0 ? ' active' : ''}${sl.image && !hasText ? ' hero-slide-image' : ''}" data-i="${i}">
+      ${img}
+      ${(textBlock || cta) ? `<div class="hero-slide-content">${textBlock}${cta}</div>` : ''}
+    </div>`;
+}
+
+function renderHeroSlides(raw) {
+  const hero = document.getElementById('heroSection');
+  if (!hero) return false;
+  const slides = Array.isArray(raw.heroSlides)
+    ? raw.heroSlides.filter((sl) => sl && (sl.image || sl.title))
+    : [];
+  const defaultBg = document.getElementById('heroBg');
+  const defaultInner = hero.querySelector('.hero-inner');
+  let slider = document.getElementById('heroSlider');
+
+  if (heroSlideTimer) { clearInterval(heroSlideTimer); heroSlideTimer = null; }
+
+  if (!slides.length) {
+    if (slider) slider.remove();
+    if (defaultBg) defaultBg.style.display = '';
+    if (defaultInner) defaultInner.style.display = '';
+    hero.classList.remove('hero--slider');
+    return false;
+  }
+
+  if (defaultBg) defaultBg.style.display = 'none';
+  if (defaultInner) defaultInner.style.display = 'none';
+  hero.classList.add('hero--slider');
+
+  if (!slider) {
+    slider = document.createElement('div');
+    slider.id = 'heroSlider';
+    slider.className = 'hero-slider';
+    hero.appendChild(slider);
+  }
+
+  const multi = slides.length > 1;
+  slider.innerHTML = `
+    <div class="hero-track" id="heroTrack">${slides.map(heroSlideHTML).join('')}</div>
+    ${multi ? `
+      <button type="button" class="hero-nav hero-prev" aria-label="${currentLang === 'en' ? 'Previous' : 'Précédent'}">‹</button>
+      <button type="button" class="hero-nav hero-next" aria-label="${currentLang === 'en' ? 'Next' : 'Suivant'}">›</button>
+      <div class="hero-dots">${slides.map((_, i) => `<button type="button" class="hero-dot${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="${i + 1}"></button>`).join('')}</div>` : ''}
+  `;
+  wireHeroSlider(slider, slides.length);
+  return true;
+}
+
+function wireHeroSlider(slider, count) {
+  const track = slider.querySelector('#heroTrack');
+  const dots = [...slider.querySelectorAll('.hero-dot')];
+  if (!track) return;
+
+  const current = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  const goTo = (i) => {
+    const idx = ((i % count) + count) % count;
+    track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' });
+  };
+  const syncDots = () => {
+    const idx = current();
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    slider.querySelectorAll('.hero-slide').forEach((sl, i) => sl.classList.toggle('active', i === idx));
+  };
+
+  dots.forEach((d) => d.addEventListener('click', () => goTo(Number(d.dataset.i))));
+  slider.querySelector('.hero-prev')?.addEventListener('click', () => goTo(current() - 1));
+  slider.querySelector('.hero-next')?.addEventListener('click', () => goTo(current() + 1));
+  track.addEventListener('scroll', () => { window.requestAnimationFrame(syncDots); }, { passive: true });
+
+  slider.querySelectorAll('.hero-slide-cta').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const href = a.getAttribute('href') || '';
+      if (href.startsWith('#product-')) {
+        e.preventDefault();
+        if (goToProductAnchor(href)) history.replaceState({}, '', href);
+      }
+    });
+  });
+
+  if (count > 1) {
+    heroSlideTimer = setInterval(() => {
+      if (document.hidden) return;
+      goTo(current() + 1);
+    }, 6000);
+    slider.addEventListener('mouseenter', () => { if (heroSlideTimer) { clearInterval(heroSlideTimer); heroSlideTimer = null; } });
+  }
+}
+
+// Scrolls to a product card (and opens its PDP) from a #product-<id> anchor.
+function goToProductAnchor(hash) {
+  const m = /^#product-(.+)$/.exec(hash || '');
+  if (!m) return false;
+  const id = decodeURIComponent(m[1]);
+  const productsSection = document.getElementById('products');
+  const exists = storeData?.products?.some((p) => p.id === id);
+  if (!exists) { productsSection?.scrollIntoView({ behavior: 'smooth' }); return true; }
+  const card = [...document.querySelectorAll('.product-card')].find((c) => c.dataset.id === id);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.add('product-highlight');
+    setTimeout(() => card.classList.remove('product-highlight'), 2200);
+  } else {
+    productsSection?.scrollIntoView({ behavior: 'smooth' });
+  }
+  setTimeout(() => openPdp(id), 520);
+  return true;
+}
+
 function renderPdpUrgency(product) {
   const el = document.getElementById('pdpUrgency');
   if (!el || !product) return;
@@ -588,6 +760,24 @@ function renderPdpUrgency(product) {
   } else {
     el.textContent = '';
     el.classList.add('hidden');
+  }
+
+  // Delivery estimate — shown unless the product is unavailable
+  let dEl = document.getElementById('pdpDelivery');
+  if (!dEl) {
+    dEl = document.createElement('p');
+    dEl.id = 'pdpDelivery';
+    dEl.className = 'pdp-delivery';
+    el.after(dEl);
+  }
+  const deliverable = !(Number.isFinite(left) && left <= 0);
+  const dText = deliverable ? deliveryEstimateText() : '';
+  if (dText) {
+    dEl.textContent = dText;
+    dEl.classList.remove('hidden');
+  } else {
+    dEl.textContent = '';
+    dEl.classList.add('hidden');
   }
 }
 
@@ -1264,6 +1454,8 @@ function renderSite() {
     heroBg.style.backgroundImage = `url(${raw.heroImage})`;
     heroBg.classList.add('has-image');
   }
+
+  renderHeroSlides(raw);
 
   toggle('trustBar', sec.trustBar !== false);
   if (sec.trustBar !== false && s.trust?.length) {
@@ -2035,6 +2227,8 @@ function findProductVariant(product, variantMap) {
 /** Available units for a selection. null = unlimited / not tracked per variant */
 function availableStockFor(product, variantMap) {
   if (!product) return 0;
+  // Explicit product-level "sold out" toggle (e.g. a holiday exclusive that's gone).
+  if (product.soldOut === true) return 0;
   const variants = Array.isArray(product.variants) ? product.variants : [];
   if (variants.length) {
     const hit = findProductVariant(product, variantMap);
@@ -2152,7 +2346,10 @@ function renderProducts() {
         </div>
       </div>`).join('');
 
-    const addLabel = p.preorder ? t('preorder_btn') : t('add_to_cart');
+    const soldBadge = p.soldOut ? `<span class="stock-badge sold-out-badge">${esc(t('sold_out'))}</span>` : '';
+    const deliveryTxt = p.soldOut ? '' : deliveryEstimateText();
+    const deliveryLine = deliveryTxt ? `<p class="product-delivery"><span class="product-delivery-icon" aria-hidden="true">🚚</span>${esc(deliveryTxt)}</p>` : '';
+    const addLabel = p.soldOut ? t('sold_out') : (p.preorder ? t('preorder_btn') : t('add_to_cart'));
     const preBadge = p.preorder
       ? `<span class="product-badge preorder-badge">${esc(t('badge_preorder'))}</span>`
       : '';
@@ -2165,6 +2362,7 @@ function renderProducts() {
       ${p.featured ? `<span class="product-badge">${esc(t('badge_featured'))}</span>` : ''}
       ${preBadge}
       ${stockBadge}
+      ${soldBadge}
       <button type="button" class="wishlist-btn${wishlisted ? ' active' : ''}" data-id="${esc(p.id)}" aria-label="${esc(wishlisted ? t('wishlist_remove') : t('wishlist_add'))}">${wishlisted ? '&#9829;' : '&#9825;'}</button>
       <button type="button" class="product-img product-img-btn" aria-label="${esc(p.name)} · ${esc(t('view_product'))}">
         ${main ? `<img class="pg-main" src="${esc(main)}" alt="${esc(p.name)}" loading="lazy">` : '<span class="placeholder">◆</span>'}
@@ -2180,8 +2378,9 @@ function renderProducts() {
           <span class="price-now">${p.price}$ CAD</span>
           ${p.comparePrice > p.price ? `<span class="price-save">-${Math.round((1 - p.price / p.comparePrice) * 100)}%</span>` : ''}
         </div>
+        ${deliveryLine}
         ${optionsHtml}
-        <button type="button" class="add-btn">${addLabel}</button>
+        <button type="button" class="add-btn"${p.soldOut ? ' disabled' : ''}>${addLabel}</button>
       </div>
     </article>`;
   }).join('');
@@ -3354,6 +3553,14 @@ async function init() {
     history.replaceState({}, '', location.pathname);
     await confirmPaidOrderFromUrl(paidParams);
   }
+
+  // Deep link from a hero "Shop now" slide (e.g. #product-7even-socks)
+  if (location.hash.startsWith('#product-')) {
+    setTimeout(() => goToProductAnchor(location.hash), 450);
+  }
+  window.addEventListener('hashchange', () => {
+    if (location.hash.startsWith('#product-')) goToProductAnchor(location.hash);
+  });
 }
 
 window.addEventListener('storage', (e) => {

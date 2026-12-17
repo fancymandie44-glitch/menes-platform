@@ -30,7 +30,7 @@ const STATIC_FILES = [
   'console.css',
 ];
 
-const STATIC_DIRS = ['data', 'api', 'lib'];
+const STATIC_DIRS = ['data', 'api', 'lib', 'assets'];
 
 function copyFile(rel) {
   const src = path.join(ROOT, rel);
