@@ -1387,7 +1387,9 @@ function applySectionOrder() {
   const pinned = withoutBundles;
   const hero = document.getElementById('heroSection');
   if (!hero) return;
-  let ref = hero;
+  // If the hero is a slide inside the hero carousel, place sections after the
+  // whole carousel — not after the hero slide (which would push them into the track).
+  let ref = hero.closest('.hero-carousel') || hero;
   pinned.forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
