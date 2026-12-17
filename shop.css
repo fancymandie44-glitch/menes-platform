@@ -1515,12 +1515,12 @@ body.scroll-locked .checkout-pay-dock {
 .consent-actions { display: flex; gap: 8px; }
 
 /* Hero carousel (auto-rotating slides: socks banner + main hero) */
-.hero-carousel { position: relative; width: 100%; background: #050505; overflow: hidden; }
-.hero-carousel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.hero-carousel { position: relative; width: 100%; height: clamp(380px, 72vh, 700px); background: #050505; overflow: hidden; }
+.hero-carousel-track { display: flex; flex-wrap: nowrap; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .hero-carousel-track::-webkit-scrollbar { display: none; }
-.hc-slide { position: relative; flex: 0 0 100%; width: 100%; scroll-snap-align: start; height: clamp(380px, 72vh, 700px); }
-/* main hero slide: override the shop.js-injected .hero min-height so both slides match */
-.hero-carousel .hero.hc-slide { min-height: clamp(380px, 72vh, 700px); height: clamp(380px, 72vh, 700px); }
+.hc-slide { position: relative; flex: 0 0 100%; min-width: 100%; width: 100%; height: 100%; scroll-snap-align: start; }
+/* main hero slide: kill the shop.js-injected .hero min-height so it matches the carousel height */
+.hero-carousel .hero.hc-slide { min-height: 0 !important; height: 100%; }
 /* socks banner slide: whole slide is the Shop-now link */
 .hc-slide-banner { display: flex; align-items: center; justify-content: center; background: #050505; text-decoration: none; }
 .hc-banner-img { width: 100%; height: 100%; object-fit: contain; }
