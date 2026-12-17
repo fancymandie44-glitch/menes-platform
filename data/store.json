@@ -7,6 +7,14 @@
     "heroCta": "Voir la collection",
     "heroImage": "",
     "heroVideo": "",
+    "heroSlides": [
+      {
+        "image": "assets/menes-essentials-banner.jpg",
+        "alt": "MENES Everyday Essentials — 7even Socks a Week",
+        "productId": "7even-socks"
+      }
+    ],
+    "deliveryDays": 3,
     "logo": "",
     "theme": {
       "mode": "dark",
@@ -117,6 +125,21 @@
   },
   "products": [
     {
+      "id": "7even-socks",
+      "name": "7even Socks a Week",
+      "category": "accessoires",
+      "price": 35,
+      "comparePrice": 49,
+      "description": "The everyday essentials pack: 7 pairs of premium MENES socks, one for each day of the week. Premium comfort, long-lasting quality, worldwide lifestyle.",
+      "image": "assets/menes-essentials-banner.jpg",
+      "images": [
+        { "url": "assets/menes-essentials-banner.jpg", "label": "7 paires" }
+      ],
+      "stock": 0,
+      "active": true,
+      "featured": true
+    },
+    {
       "id": "hoodie-noir",
       "name": "Hoodie MENES Noir",
       "category": "vetements",
@@ -125,8 +148,9 @@
       "sizes": ["S", "M", "L", "XL"],
       "image": "",
       "stock": 0,
+      "soldOut": true,
       "active": true,
-      "featured": true
+      "featured": false
     },
     {
       "id": "tshirt-logo",
@@ -136,7 +160,7 @@
       "description": "Coton peigné 220gsm, impression haute densité, fit relaxed.",
       "sizes": ["S", "M", "L", "XL", "XXL"],
       "image": "",
-      "stock": 0,
+      "stock": 3,
       "active": true,
       "featured": false
     }
