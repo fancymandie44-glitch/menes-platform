@@ -1514,24 +1514,43 @@ body.scroll-locked .checkout-pay-dock {
 .consent-bar p { margin: 0; max-width: 52rem; color: #b8b5ae; }
 .consent-actions { display: flex; gap: 8px; }
 
-/* Promo header banner (7even Socks a Week) */
-.promo-banner { position: relative; display: block; width: 100%; background: var(--black); line-height: 0; overflow: hidden; }
-.promo-banner-img { display: block; width: 100%; height: auto; }
+/* Hero carousel (auto-rotating slides: socks banner + main hero) */
+.hero-carousel { position: relative; width: 100%; background: #050505; overflow: hidden; }
+.hero-carousel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.hero-carousel-track::-webkit-scrollbar { display: none; }
+.hc-slide { position: relative; flex: 0 0 100%; width: 100%; scroll-snap-align: start; height: clamp(380px, 72vh, 700px); }
+/* main hero slide: override the shop.js-injected .hero min-height so both slides match */
+.hero-carousel .hero.hc-slide { min-height: clamp(380px, 72vh, 700px); height: clamp(380px, 72vh, 700px); }
+/* socks banner slide: whole slide is the Shop-now link */
+.hc-slide-banner { display: flex; align-items: center; justify-content: center; background: #050505; text-decoration: none; }
+.hc-banner-img { width: 100%; height: 100%; object-fit: contain; }
 .promo-banner-overlay {
-  position: absolute; left: 0; right: 0; bottom: clamp(14px, 4.5vw, 44px);
-  display: flex; flex-direction: column; align-items: center; gap: 10px; line-height: 1.3; text-align: center; padding: 0 16px;
+  position: absolute; left: 0; right: 0; bottom: clamp(16px, 5vh, 54px);
+  display: flex; flex-direction: column; align-items: center; gap: 10px; line-height: 1.3; text-align: center; padding: 0 16px; z-index: 2;
 }
 .promo-banner-btn {
   display: inline-block; padding: 13px 34px; background: var(--gold); color: var(--black);
   font-family: var(--font-display); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase;
   border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: transform 0.2s, background 0.2s;
 }
-.promo-banner:hover .promo-banner-btn { background: var(--white); transform: translateY(-2px); }
+.hc-slide-banner:hover .promo-banner-btn { background: var(--white); transform: translateY(-2px); }
 .promo-banner-ship {
   display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; color: var(--white);
   background: rgba(5,5,5,0.62); padding: 5px 12px; border-radius: 999px; backdrop-filter: blur(2px);
 }
+.hc-nav {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 44px; height: 44px;
+  border: none; border-radius: 50%; background: rgba(5,5,5,0.5); color: #fff; font-size: 1.7rem; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; transition: background 0.2s, color 0.2s;
+}
+.hc-nav:hover { background: var(--gold); color: #000; }
+.hc-prev { left: 14px; }
+.hc-next { right: 14px; }
+.hc-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 4; }
+.hc-dot { width: 9px; height: 9px; padding: 0; border: none; border-radius: 50%; background: rgba(255,255,255,0.45); cursor: pointer; transition: background 0.2s, transform 0.2s; }
+.hc-dot.active { background: var(--gold); transform: scale(1.2); }
 @media (max-width: 600px) {
+  .hc-nav { width: 36px; height: 36px; font-size: 1.3rem; }
   .promo-banner-btn { padding: 10px 22px; font-size: 0.72rem; }
   .promo-banner-ship { font-size: 0.64rem; }
 }

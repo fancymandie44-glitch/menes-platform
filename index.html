@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/shop.css?v=20261217socks">
+  <link rel="stylesheet" href="/shop.css?v=20261217carousel">
   <script>
     // Prefer English before shop.js loads (avoids French flash)
     try {
@@ -46,15 +46,40 @@
     </div>
   </nav>
 
-  <a id="promoBanner" class="promo-banner" href="/bundle/7even-socks" aria-label="7even Socks a Week — Shop now">
-    <img class="promo-banner-img" src="/images/menes-essentials-banner.jpg" alt="MENES Everyday Essentials — 7even Socks a Week" width="1024" height="390" fetchpriority="high">
-    <span class="promo-banner-overlay">
-      <span class="promo-banner-btn" id="promoBannerBtn">Shop now</span>
-      <span class="promo-banner-ship" id="promoDelivery"></span>
-    </span>
-  </a>
+  <section class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="MENES">
+    <div class="hero-carousel-track" id="heroCarouselTrack">
+
+      <a class="hc-slide hc-slide-banner" href="/bundle/7even-socks" aria-label="7even Socks a Week — Shop now">
+        <img class="hc-banner-img" src="/images/menes-essentials-banner.jpg" alt="MENES Everyday Essentials — 7even Socks a Week" width="1024" height="390" fetchpriority="high">
+        <span class="promo-banner-overlay">
+          <span class="promo-banner-btn" id="promoBannerBtn">Shop now</span>
+          <span class="promo-banner-ship" id="promoDelivery"></span>
+        </span>
+      </a>
+
+      <header class="hero hc-slide" id="heroSection">
+        <div class="hero-bg" id="heroBg">
+          <video id="heroVideo" class="hero-video hidden" autoplay muted loop playsinline poster=""></video>
+        </div>
+        <div class="hero-inner">
+          <p class="hero-tag" id="heroTag"></p>
+          <h1 id="heroTitle">MENES</h1>
+          <p class="hero-sub" id="heroSubtitle"></p>
+          <a href="#shopBundles" class="hero-cta" id="heroCta">Shop the holiday drop</a>
+        </div>
+      </header>
+
+    </div>
+    <button type="button" class="hc-nav hc-prev" id="hcPrev" aria-label="Précédent">&#8249;</button>
+    <button type="button" class="hc-nav hc-next" id="hcNext" aria-label="Suivant">&#8250;</button>
+    <div class="hc-dots" id="hcDots">
+      <button type="button" class="hc-dot active" data-i="0" aria-label="1"></button>
+      <button type="button" class="hc-dot" data-i="1" aria-label="2"></button>
+    </div>
+  </section>
   <script>
     (function () {
+      // Delivery estimate on the socks slide
       try {
         var lang = 'en';
         var ls = localStorage.getItem('menes_lang_v2');
@@ -70,20 +95,32 @@
           ? ('Commande aujourd\u2019hui \u2014 re\u00e7ois-la d\u2019ici ' + dateStr + ' \u00b7 livraison ' + days + ' jours')
           : ('Order today \u2014 get it by ' + dateStr + ' \u00b7 ' + days + '-day shipping');
       } catch (e) {}
+
+      // Auto-rotating left/right hero carousel
+      try {
+        var track = document.getElementById('heroCarouselTrack');
+        if (!track) return;
+        var dots = Array.prototype.slice.call(document.querySelectorAll('#hcDots .hc-dot'));
+        var car = document.getElementById('heroCarousel');
+        var n = track.children.length, idx = 0, timer = null, dragging = false;
+        function update() { dots.forEach(function (dt, i) { dt.classList.toggle('active', i === idx); }); }
+        function go(i) { idx = (i % n + n) % n; track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' }); update(); }
+        function sync() { var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== idx) { idx = i; update(); } }
+        function start() { stop(); timer = setInterval(function () { if (!document.hidden && !dragging) go(idx + 1); }, 5000); }
+        function stop() { if (timer) { clearInterval(timer); timer = null; } }
+        dots.forEach(function (dt) { dt.addEventListener('click', function () { go(Number(dt.dataset.i)); start(); }); });
+        var prev = document.getElementById('hcPrev'), next = document.getElementById('hcNext');
+        if (prev) prev.addEventListener('click', function () { go(idx - 1); start(); });
+        if (next) next.addEventListener('click', function () { go(idx + 1); start(); });
+        track.addEventListener('scroll', function () { window.requestAnimationFrame(sync); }, { passive: true });
+        if (car) { car.addEventListener('mouseenter', stop); car.addEventListener('mouseleave', start); }
+        track.addEventListener('pointerdown', function () { dragging = true; });
+        window.addEventListener('pointerup', function () { dragging = false; });
+        window.addEventListener('resize', function () { track.scrollTo({ left: idx * track.clientWidth }); });
+        start();
+      } catch (e) {}
     })();
   </script>
-
-  <header class="hero" id="heroSection">
-    <div class="hero-bg" id="heroBg">
-      <video id="heroVideo" class="hero-video hidden" autoplay muted loop playsinline poster=""></video>
-    </div>
-    <div class="hero-inner reveal">
-      <p class="hero-tag" id="heroTag"></p>
-      <h1 id="heroTitle">MENES</h1>
-      <p class="hero-sub" id="heroSubtitle"></p>
-      <a href="#shopBundles" class="hero-cta" id="heroCta">Shop the holiday drop</a>
-    </div>
-  </header>
 
   <section id="trustBar" class="trust-bar hidden"></section>
 
