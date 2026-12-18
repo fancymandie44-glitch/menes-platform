@@ -72,7 +72,7 @@
     },
     "trust": [
       { "icon": "◆", "title": "Paiement 100% securise", "text": "Carte, Crypto, Klarna, PayPal" },
-      { "icon": "◆", "title": "Livraison rapide", "text": "Expedition sous 3-5 jours ouvrables" },
+      { "icon": "◆", "title": "Livraison fêtes", "text": "Gratuite · reçue en 1 à 3 jours ouvrables" },
       { "icon": "◆", "title": "Qualite premium", "text": "Materiaux selectionnes, finitions soignees" },
       { "icon": "◆", "title": "Satisfait ou echange", "text": "14 jours pour echanger" }
     ],
@@ -105,7 +105,7 @@
     "faq": [
       { "q": "Comment passer commande?", "a": "Ajoute tes articles au panier, remplis tes infos et paie par carte ou crypto. Klarna et PayPal sont aussi disponibles sur la page paiement alternative." },
       { "q": "Quels modes de paiement acceptez-vous?", "a": "Carte (Square), crypto (BTC, ETH, USDT), Klarna (4x sans frais) et PayPal." },
-      { "q": "Combien de temps pour la livraison?", "a": "3 à 5 jours ouvrables au Québec. 5 à 10 jours pour le reste du Canada." },
+      { "q": "Combien de temps pour la livraison?", "a": "Temps des fêtes : livraison gratuite, reçue en 1 à 3 jours ouvrables au Québec. Reste du Canada : généralement 3 à 7 jours." },
       { "q": "Puis-je échanger un article?", "a": "Oui, dans les 14 jours suivant la réception, si l'article est neuf avec étiquettes." }
     ],
     "guarantee": "Transactions chiffrées SSL 256-bit. Tes infos bancaires ne restent jamais chez nous. Square, Stripe et PayPal s'en occupent, certifiés PCI-DSS.",

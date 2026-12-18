@@ -1535,8 +1535,9 @@ body.scroll-locked .checkout-pay-dock {
 }
 .hc-slide-banner:hover .promo-banner-btn { background: var(--white); transform: translateY(-2px); }
 .promo-banner-ship {
-  display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; color: var(--white);
-  background: rgba(5,5,5,0.62); padding: 5px 12px; border-radius: 999px; backdrop-filter: blur(2px);
+  display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; color: var(--black);
+  background: linear-gradient(90deg, #e8c56a, #c9a84c 55%, #e8c56a); padding: 7px 14px; border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35); animation: fomoPulse 2.2s ease-in-out infinite;
 }
 .promo-banner-timer {
   display: inline-block; font-family: var(--font-display); font-size: 0.88rem; font-weight: 700;
