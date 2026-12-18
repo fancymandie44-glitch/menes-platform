@@ -1417,8 +1417,8 @@ function renderSite() {
   const holidayLine = (B && !B.isDropLive())
     ? (HOLIDAY_ANNOUNCE[currentLang] || HOLIDAY_ANNOUNCE.en)
     : (currentLang === 'fr'
-      ? 'Le temps des fêtes est là. Essentials 99,99. Kultur Steps 34,99. Holiday Exclusive 329,99'
-      : 'Holiday season is here. Essentials 99.99. Kultur Steps 34.99. Holiday Exclusive 329.99');
+      ? '🎄 Spécial Noël — 7even Socks a Week : 7 paires pour 50$ au lieu de 91$. Une pour chaque jour.'
+      : '🎄 Christmas special — 7even Socks a Week: 7 pairs for 50$ instead of 91$. One for each day.');
   toggle('announceBar', sec.announcement !== false);
   document.getElementById('announceBar').textContent = holidayLine;
 

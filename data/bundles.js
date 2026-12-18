@@ -132,7 +132,7 @@
   const ESSENTIALS_DEAL = dealCopy(ESSENTIALS_COMPARE, 99.99);
   const HOLIDAY_DEAL = dealCopy(HOLIDAY_COMPARE, 329.99);
   const SEVEN_COMPARE = cad(UNIT_PRICES.pairColor * 7);
-  const SEVEN_DEAL = dealCopy(SEVEN_COMPARE, 59.99);
+  const SEVEN_DEAL = dealCopy(SEVEN_COMPARE, 50);
 
   const BUNDLES = [
     {
@@ -141,33 +141,33 @@
       published: true,
       featured: true,
       kind: 'pack',
-      order: 4,
-      badge: { fr: 'Nouveau', en: 'New' },
+      order: 0,
+      badge: { fr: '🎄 Spécial Noël', en: '🎄 Christmas special' },
       name: { fr: '7EVEN SOCKS A WEEK', en: '7EVEN SOCKS A WEEK' },
       tagline: {
-        fr: '7 paires. Une pour chaque jour de la semaine.',
-        en: '7 pairs. One for each day of the week.',
+        fr: 'Le cadeau de Noël parfait. 7 paires, une pour chaque jour.',
+        en: 'The perfect Christmas gift. 7 pairs, one for each day.',
       },
       description: {
-        fr: `L'ensemble complet : 7 paires de chaussettes MENES premium, une dans chaque couleur, une pour chaque jour de la semaine. ${SEVEN_DEAL.fr}`,
-        en: `The full set: 7 pairs of premium MENES socks, one in every color, one for each day of the week. ${SEVEN_DEAL.en}`,
+        fr: `Spécial Noël : les 7 paires MENES premium, une dans chaque couleur, une pour chaque jour de la semaine. Le cadeau idéal. ${SEVEN_DEAL.fr}`,
+        en: `Christmas special: all 7 premium MENES pairs, one in every color, one for each day of the week. The perfect gift. ${SEVEN_DEAL.en}`,
       },
       seoTitle: {
-        fr: '7EVEN SOCKS A WEEK | 7 paires MENES, une par jour',
-        en: '7EVEN SOCKS A WEEK | 7 MENES pairs, one a day',
+        fr: '7EVEN SOCKS A WEEK | Spécial Noël — 7 paires MENES à 50$',
+        en: '7EVEN SOCKS A WEEK | Christmas special — 7 MENES pairs for 50$',
       },
       seoDescription: {
-        fr: '7EVEN SOCKS A WEEK MENES. 7 paires de chaussettes premium, une pour chaque jour de la semaine.',
-        en: 'MENES 7EVEN SOCKS A WEEK. 7 pairs of premium socks, one for each day of the week.',
+        fr: 'Spécial Noël MENES : 7EVEN SOCKS A WEEK. 7 paires de chaussettes premium, une pour chaque jour, à 50$ au lieu de 91$.',
+        en: 'MENES Christmas special: 7EVEN SOCKS A WEEK. 7 pairs of premium socks, one for each day, 50$ instead of 91$.',
       },
       image: '/images/menes-essentials-banner.jpg',
-      price: 59.99,
+      price: 50,
       comparePrice: SEVEN_COMPARE,
       currency: 'CAD',
-      urgency: { fr: 'Essentiel du quotidien', en: 'Everyday essential' },
+      urgency: { fr: 'Offre de Noël', en: 'Christmas offer' },
       highlights: {
-        fr: ['7 paires incluses', 'Une couleur par jour', SEVEN_DEAL.hitFr],
-        en: ['7 pairs included', 'One color a day', SEVEN_DEAL.hitEn],
+        fr: ['🎄 Édition de Noël — 7 paires', 'Une couleur par jour', SEVEN_DEAL.hitFr],
+        en: ['🎄 Christmas edition — 7 pairs', 'One color a day', SEVEN_DEAL.hitEn],
       },
       included: {
         fr: ['7 paires MENES — une dans chaque couleur (noir, jaune, rouge, vert, violet, cyan, rose)'],

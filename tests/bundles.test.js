@@ -20,7 +20,7 @@ assert.ok(bundles.countdownParts(LIVE).live);
 
 assert.ok(bundles.BUNDLES.length === 4, 'four bundles');
 assert.ok(bundles.isReady(bundles.bySlug('7even-socks')), '7even socks pack must be sellable');
-assert.strictEqual(bundles.bySlug('7even-socks').price, 59.99);
+assert.strictEqual(bundles.bySlug('7even-socks').price, 50);
 assert.notStrictEqual(bundles.bySlug('7even-socks').kind, 'builder', '7even is a fixed pack, no pair picking');
 assert.strictEqual(bundles.bySlug('kultur-steps').kind, 'builder');
 assert.strictEqual(bundles.bySlug('kultur-steps').pairCount, 2);
@@ -36,7 +36,7 @@ assert.strictEqual(bundles.bySlug('kultur-steps').price, 34.99);
 assert.ok(bundles.isReady(bundles.bySlug('holiday-exclusive')), 'holiday must be sellable at 329.99');
 assert.strictEqual(bundles.bySlug('holiday-exclusive').price, 329.99);
 assert.strictEqual(bundles.bySlug('holiday-exclusive').featured, true);
-assert.ok(bundles.sorted()[0].slug === 'holiday-exclusive', 'holiday pack leads the grid');
+assert.ok(bundles.sorted()[0].slug === '7even-socks', '7even socks Christmas special leads the grid');
 assert.ok(bundles.visibleOnGrid(bundles.bySlug('essentials')));
 
 const unit = bundles.UNIT_PRICES;
