@@ -274,8 +274,7 @@
   function renderFastBuy(B) {
     const row = document.getElementById('shopBundlesFast');
     if (!row || !B) return;
-    const ready = B.sorted().filter((b) => B.isReady(b))
-      .sort((a, b) => Number(a.price) - Number(b.price));
+    const ready = B.sorted().filter((b) => B.isReady(b));
     if (!ready.length) {
       row.innerHTML = '';
       return;
