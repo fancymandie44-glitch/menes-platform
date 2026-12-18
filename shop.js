@@ -201,7 +201,7 @@ const I18N = {
     promo_min: 'Panier minimum {amount}$ CAD',
     shipping_progress: 'Plus que {amount}$ pour la livraison gratuite',
     shipping_unlocked: 'Livraison gratuite débloquée',
-    shipping_holiday: 'Livraison gratuite pour le temps des fêtes',
+    shipping_holiday: 'Livraison gratuite fêtes · reçue en 1 à 3 jours',
     passport_pieces: 'Tes pièces MENES',
     viewers: '{n} personnes regardent ce produit',
     stock_left: 'Plus que {n} en stock',
@@ -225,7 +225,7 @@ const I18N = {
     email_ph: 'ton@email.com',
     addr_ph: 'Commence à taper ton adresse...',
     proof_pay: 'Paiement sécurisé',
-    proof_ship: 'Livraison gratuite',
+    proof_ship: 'Livraison gratuite fêtes · 1–3 jours',
     proof_ex: 'Échange 14 jours',
     upsell_cart_title: 'Complète ton panier',
     upsell_eyebrow: 'Avant de continuer',
@@ -327,7 +327,7 @@ const I18N = {
     promo_min: 'Minimum cart {amount}$ CAD',
     shipping_progress: '{amount}$ more for free shipping',
     shipping_unlocked: 'Free shipping unlocked',
-    shipping_holiday: 'Free shipping this holiday season',
+    shipping_holiday: 'Free holiday shipping · arrives in 1–3 days',
     passport_pieces: 'Your MENES pieces',
     viewers: '{n} people are viewing this product',
     stock_left: 'Only {n} left in stock',
@@ -351,7 +351,7 @@ const I18N = {
     email_ph: 'you@email.com',
     addr_ph: 'Start typing your address...',
     proof_pay: 'Secure payment',
-    proof_ship: 'Free shipping',
+    proof_ship: 'Free holiday shipping · 1–3 days',
     proof_ex: '14-day exchange',
     upsell_cart_title: 'Complete your cart',
     upsell_eyebrow: 'Before you go',
@@ -491,7 +491,7 @@ const DEFAULT_SITE_EN = {
   guarantee: 'SSL 256-bit encrypted checkout. Your card details never sit on our servers. Square, Stripe and PayPal handle payments, PCI-DSS certified.',
   trust: [
     { icon: '◆', title: '100% secure payment', text: 'Card, Crypto, Klarna, PayPal' },
-    { icon: '◆', title: 'Fast shipping', text: 'Ships in 3-5 business days' },
+    { icon: '◆', title: 'Fast holiday shipping', text: 'Free shipping · arrives in 1–3 business days' },
     { icon: '◆', title: 'Premium quality', text: 'Selected materials, clean finishes' },
     { icon: '◆', title: 'Happy or exchange', text: '14 days to exchange' },
   ],
@@ -503,7 +503,7 @@ const DEFAULT_SITE_EN = {
   faq: [
     { q: 'How do I order?', a: 'Add items to cart, enter your info, pay by card or crypto. Klarna and PayPal are also on the alternate payment page.' },
     { q: 'What payment methods do you accept?', a: 'Card (Square), crypto (BTC, ETH, USDT), Klarna (4 interest-free payments) and PayPal.' },
-    { q: 'How long is shipping?', a: '3 to 5 business days in Quebec. 5 to 10 days for the rest of Canada.' },
+    { q: 'How long is shipping?', a: 'Holiday rush: free shipping, arrives in 1 to 3 business days in Quebec. Rest of Canada usually 3 to 7 days.' },
     { q: 'Can I exchange an item?', a: 'Yes, within 14 days of delivery if the item is unused with tags.' },
   ],
   bundle: {
@@ -568,12 +568,32 @@ function migrateEmailCapture(ec, lang) {
   return out;
 }
 
+function holidayShipTrustFaq(lang, trust, faq) {
+  if (!HOLIDAY_FREE_SHIPPING) return { trust, faq };
+  const trustOut = Array.isArray(trust) ? trust.map((row) => {
+    const title = String(row?.title || '');
+    if (!/livraison|shipping/i.test(title)) return row;
+    return lang === 'fr'
+      ? { ...row, title: 'Livraison fêtes', text: 'Gratuite · reçue en 1 à 3 jours ouvrables' }
+      : { ...row, title: 'Holiday shipping', text: 'Free · arrives in 1–3 business days' };
+  }) : trust;
+  const faqOut = Array.isArray(faq) ? faq.map((row) => {
+    const q = String(row?.q || '');
+    if (!/livraison|shipping/i.test(q)) return row;
+    return lang === 'fr'
+      ? { ...row, a: 'Temps des fêtes : livraison gratuite, reçue en 1 à 3 jours ouvrables au Québec. Reste du Canada : généralement 3 à 7 jours.' }
+      : { ...row, a: 'Holiday rush: free shipping, arrives in 1 to 3 business days in Quebec. Rest of Canada usually 3 to 7 days.' };
+  }) : faq;
+  return { trust: trustOut, faq: faqOut };
+}
+
 function siteCopy(lang = currentLang) {
   const s = storeData?.site || {};
   if (lang !== 'en') {
     const fr = { ...(s.i18n?.fr || {}) };
     let announcement = humanizeCopy(fr.announcement || s.announcement);
     if (looksLikeRetiredVipPromo(announcement)) announcement = ambassadorAnnouncement('fr');
+    const ship = holidayShipTrustFaq('fr', fr.trust || s.trust, fr.faq || s.faq);
     return {
       ...s,
       tagline: humanizeCopy(fr.tagline || s.tagline),
@@ -581,9 +601,9 @@ function siteCopy(lang = currentLang) {
       heroSubtitle: humanizeCopy(fr.heroSubtitle || s.heroSubtitle),
       heroCta: fr.heroCta || s.heroCta,
       announcement,
-      trust: fr.trust || s.trust,
+      trust: ship.trust,
       why: fr.why || s.why,
-      faq: fr.faq || s.faq,
+      faq: ship.faq,
       galleryTitle: fr.galleryTitle || s.galleryTitle,
       gallerySubtitle: humanizeCopy(fr.gallerySubtitle || s.gallerySubtitle),
       guarantee: humanizeCopy(fr.guarantee || s.guarantee),
@@ -595,6 +615,7 @@ function siteCopy(lang = currentLang) {
   const en = { ...DEFAULT_SITE_EN, ...(s.i18n?.en || {}) };
   let announcement = humanizeCopy(en.announcement);
   if (looksLikeRetiredVipPromo(announcement)) announcement = ambassadorAnnouncement('en');
+  const ship = holidayShipTrustFaq('en', en.trust || DEFAULT_SITE_EN.trust, en.faq || DEFAULT_SITE_EN.faq);
   return {
     ...s,
     tagline: humanizeCopy(en.tagline),
@@ -602,9 +623,9 @@ function siteCopy(lang = currentLang) {
     heroSubtitle: humanizeCopy(en.heroSubtitle),
     heroCta: en.heroCta || DEFAULT_SITE_EN.heroCta,
     announcement,
-    trust: en.trust || DEFAULT_SITE_EN.trust,
+    trust: ship.trust,
     why: en.why || DEFAULT_SITE_EN.why,
-    faq: en.faq || DEFAULT_SITE_EN.faq,
+    faq: ship.faq,
     galleryTitle: s.galleryTitle || en.galleryTitle || DEFAULT_SITE_EN.galleryTitle,
     gallerySubtitle: humanizeCopy(en.gallerySubtitle || DEFAULT_SITE_EN.gallerySubtitle),
     guarantee: humanizeCopy(en.guarantee || DEFAULT_SITE_EN.guarantee),
@@ -1417,8 +1438,8 @@ function renderSite() {
   const holidayLine = (B && !B.isDropLive())
     ? (HOLIDAY_ANNOUNCE[currentLang] || HOLIDAY_ANNOUNCE.en)
     : (currentLang === 'fr'
-      ? '🎄 Spécial Noël — 7even Socks a Week à 50$ (au lieu de 91$). Offre limitée · se termine ce soir.'
-      : '🎄 Christmas special — 7even Socks a Week for 50$ (was 91$). Limited · ends tonight.');
+      ? '🎄 Spécial Noël — 7even à 50$ · livraison gratuite fêtes · 1–3 jours · se termine ce soir'
+      : '🎄 Christmas special — 7even for 50$ · free holiday shipping · 1–3 days · ends tonight');
   toggle('announceBar', sec.announcement !== false);
   document.getElementById('announceBar').textContent = holidayLine;
 
