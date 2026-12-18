@@ -1417,8 +1417,8 @@ function renderSite() {
   const holidayLine = (B && !B.isDropLive())
     ? (HOLIDAY_ANNOUNCE[currentLang] || HOLIDAY_ANNOUNCE.en)
     : (currentLang === 'fr'
-      ? '🎄 Spécial Noël — 7even Socks a Week : 7 paires pour 50$ au lieu de 91$. Une pour chaque jour.'
-      : '🎄 Christmas special — 7even Socks a Week: 7 pairs for 50$ instead of 91$. One for each day.');
+      ? '🎄 Spécial Noël — 7even Socks a Week à 50$ (au lieu de 91$). Offre limitée · se termine ce soir.'
+      : '🎄 Christmas special — 7even Socks a Week for 50$ (was 91$). Limited · ends tonight.');
   toggle('announceBar', sec.announcement !== false);
   document.getElementById('announceBar').textContent = holidayLine;
 

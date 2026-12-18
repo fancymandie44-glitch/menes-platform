@@ -164,7 +164,7 @@
       price: 50,
       comparePrice: SEVEN_COMPARE,
       currency: 'CAD',
-      urgency: { fr: 'Offre de Noël', en: 'Christmas offer' },
+      urgency: { fr: 'Offre de Noël — se termine ce soir', en: 'Christmas offer — ends tonight' },
       highlights: {
         fr: ['🎄 Édition de Noël — 7 paires', 'Une couleur par jour', SEVEN_DEAL.hitFr],
         en: ['🎄 Christmas edition — 7 pairs', 'One color a day', SEVEN_DEAL.hitEn],

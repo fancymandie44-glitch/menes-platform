@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/shop.css?v=20261217carousel2">
+  <link rel="stylesheet" href="/shop.css?v=20261217fomo">
   <script>
     // Prefer English before shop.js loads (avoids French flash)
     try {
@@ -54,6 +54,7 @@
         <span class="promo-banner-overlay">
           <span class="promo-banner-btn" id="promoBannerBtn">Shop now</span>
           <span class="promo-banner-ship" id="promoDelivery"></span>
+          <span class="promo-banner-timer" id="promoOfferTimer"></span>
         </span>
       </a>
 
@@ -118,6 +119,47 @@
         window.addEventListener('pointerup', function () { dragging = false; });
         window.addEventListener('resize', function () { track.scrollTo({ left: idx * track.clientWidth }); });
         start();
+      } catch (e) {}
+
+      function fomoLang() { return (localStorage.getItem('menes_lang_v2') === 'fr') ? 'fr' : 'en'; }
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+      // Offer countdown — resets at midnight (perpetual "ends today")
+      try {
+        var offerEl = document.getElementById('promoOfferTimer');
+        if (offerEl) {
+          var tickOffer = function () {
+            var now = new Date();
+            var end = new Date(now); end.setHours(23, 59, 59, 999);
+            var ms = Math.max(0, end - now);
+            var h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
+            offerEl.textContent = (fomoLang() === 'fr' ? '🎄 Offre de Noël — se termine dans ' : '🎄 Christmas offer — ends in ') + pad(h) + ':' + pad(m) + ':' + pad(s);
+          };
+          tickOffer(); setInterval(tickOffer, 1000);
+        }
+      } catch (e) {}
+
+      // Cart reservation timer (FOMO) — persists per session, loops so it never truly expires
+      try {
+        var CART_RES_KEY = 'menes_cart_reserve';
+        var CART_RES_MS = 15 * 60 * 1000;
+        var ctEl = document.getElementById('cartFomoTimer');
+        var cartItems = function () { try { return JSON.parse(localStorage.getItem('menes_cart') || '[]'); } catch (e) { return []; } };
+        var tickCart = function () {
+          if (!ctEl) return;
+          var items = cartItems();
+          if (!Array.isArray(items) || !items.length) { ctEl.classList.add('hidden'); sessionStorage.removeItem(CART_RES_KEY); return; }
+          var start = Number(sessionStorage.getItem(CART_RES_KEY));
+          if (!start || !isFinite(start)) { start = Date.now(); sessionStorage.setItem(CART_RES_KEY, String(start)); }
+          var remain = CART_RES_MS - (Date.now() - start);
+          if (remain <= 0) { start = Date.now(); sessionStorage.setItem(CART_RES_KEY, String(start)); remain = CART_RES_MS; }
+          var m = Math.floor(remain / 60000), s = Math.floor((remain % 60000) / 1000);
+          ctEl.innerHTML = (fomoLang() === 'fr'
+            ? '⏳ Panier réservé <strong>' + pad(m) + ':' + pad(s) + '</strong> — passe ta commande avant qu\u2019il soit libéré'
+            : '⏳ Cart reserved <strong>' + pad(m) + ':' + pad(s) + '</strong> — check out before it\u2019s released');
+          ctEl.classList.remove('hidden');
+        };
+        tickCart(); setInterval(tickCart, 1000);
       } catch (e) {}
     })();
   </script>
@@ -301,6 +343,7 @@
       <h3 data-i18n="cart_title">Cart</h3>
       <button id="closeCart" aria-label="Fermer">✕</button>
     </div>
+    <div id="cartFomoTimer" class="cart-fomo-timer hidden" role="status" aria-live="polite"></div>
     <div id="cartItems" class="cart-items"></div>
     <div id="cartShipUnlock" class="cart-ship-unlock hidden"></div>
     <div id="cartUpsells" class="cart-upsells hidden">
@@ -591,9 +634,9 @@
   <div id="menesCursorRing" class="menes-cursor-ring" aria-hidden="true"></div>
 
   <script src="/config.js?v=20260805b"></script>
-  <script src="/data/bundles.js?v=20261217xmas"></script>
+  <script src="/data/bundles.js?v=20261217fomo"></script>
   <script src="/shop-bundles.js?v=20261217xmas"></script>
-  <script src="/shop.js?v=20261217xmas"></script>
+  <script src="/shop.js?v=20261217fomo"></script>
   <script src="/shop-track.js?v=20261108x"></script>
 </body>
 </html>

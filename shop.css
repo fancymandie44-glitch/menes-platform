@@ -1538,6 +1538,23 @@ body.scroll-locked .checkout-pay-dock {
   display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; color: var(--white);
   background: rgba(5,5,5,0.62); padding: 5px 12px; border-radius: 999px; backdrop-filter: blur(2px);
 }
+.promo-banner-timer {
+  display: inline-block; font-family: var(--font-display); font-size: 0.88rem; font-weight: 700;
+  letter-spacing: 0.08em; color: var(--gold); background: rgba(5,5,5,0.78);
+  padding: 8px 16px; border-radius: var(--radius); border: 1px solid rgba(201,168,76,0.55);
+  animation: fomoPulse 1.6s ease-in-out infinite;
+}
+@keyframes fomoPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0); }
+  50% { box-shadow: 0 0 0 6px rgba(201,168,76,0.22); }
+}
+.cart-fomo-timer {
+  margin: 0 16px 12px; padding: 10px 12px; text-align: center;
+  font-size: 0.78rem; font-weight: 600; line-height: 1.35; color: #1a1208;
+  background: linear-gradient(90deg, #e8c56a, #c9a84c 50%, #e8c56a); border-radius: var(--radius);
+  animation: fomoPulse 1.6s ease-in-out infinite;
+}
+.cart-fomo-timer strong { font-family: var(--font-display); font-size: 1.05rem; letter-spacing: 0.06em; }
 .hc-nav {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 44px; height: 44px;
   border: none; border-radius: 50%; background: rgba(5,5,5,0.5); color: #fff; font-size: 1.7rem; line-height: 1;
@@ -1553,5 +1570,7 @@ body.scroll-locked .checkout-pay-dock {
   .hc-nav { width: 36px; height: 36px; font-size: 1.3rem; }
   .promo-banner-btn { padding: 10px 22px; font-size: 0.72rem; }
   .promo-banner-ship { font-size: 0.64rem; }
+  .promo-banner-timer { font-size: 0.72rem; padding: 6px 12px; letter-spacing: 0.04em; }
+  .cart-fomo-timer { margin: 0 12px 10px; font-size: 0.72rem; }
 }
 
