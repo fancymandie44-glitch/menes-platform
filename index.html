@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/shop.css?v=20261217fomo">
+  <link rel="stylesheet" href="/shop.css?v=20261217fomo2">
   <script>
     // Prefer English before shop.js loads (avoids French flash)
     try {
@@ -100,25 +100,26 @@
       // Auto-rotating left/right hero carousel
       try {
         var track = document.getElementById('heroCarouselTrack');
-        if (!track) return;
-        var dots = Array.prototype.slice.call(document.querySelectorAll('#hcDots .hc-dot'));
-        var car = document.getElementById('heroCarousel');
-        var n = track.children.length, idx = 0, timer = null, dragging = false;
-        function update() { dots.forEach(function (dt, i) { dt.classList.toggle('active', i === idx); }); }
-        function go(i) { idx = (i % n + n) % n; track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' }); update(); }
-        function sync() { var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== idx) { idx = i; update(); } }
-        function start() { stop(); timer = setInterval(function () { if (!document.hidden && !dragging) go(idx + 1); }, 5000); }
-        function stop() { if (timer) { clearInterval(timer); timer = null; } }
-        dots.forEach(function (dt) { dt.addEventListener('click', function () { go(Number(dt.dataset.i)); start(); }); });
-        var prev = document.getElementById('hcPrev'), next = document.getElementById('hcNext');
-        if (prev) prev.addEventListener('click', function () { go(idx - 1); start(); });
-        if (next) next.addEventListener('click', function () { go(idx + 1); start(); });
-        track.addEventListener('scroll', function () { window.requestAnimationFrame(sync); }, { passive: true });
-        if (car) { car.addEventListener('mouseenter', stop); car.addEventListener('mouseleave', start); }
-        track.addEventListener('pointerdown', function () { dragging = true; });
-        window.addEventListener('pointerup', function () { dragging = false; });
-        window.addEventListener('resize', function () { track.scrollTo({ left: idx * track.clientWidth }); });
-        start();
+        if (track) {
+          var dots = Array.prototype.slice.call(document.querySelectorAll('#hcDots .hc-dot'));
+          var car = document.getElementById('heroCarousel');
+          var n = track.children.length, idx = 0, timer = null, dragging = false;
+          function update() { dots.forEach(function (dt, i) { dt.classList.toggle('active', i === idx); }); }
+          function go(i) { idx = (i % n + n) % n; track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' }); update(); }
+          function sync() { var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== idx) { idx = i; update(); } }
+          function start() { stop(); timer = setInterval(function () { if (!document.hidden && !dragging) go(idx + 1); }, 5000); }
+          function stop() { if (timer) { clearInterval(timer); timer = null; } }
+          dots.forEach(function (dt) { dt.addEventListener('click', function () { go(Number(dt.dataset.i)); start(); }); });
+          var prev = document.getElementById('hcPrev'), next = document.getElementById('hcNext');
+          if (prev) prev.addEventListener('click', function () { go(idx - 1); start(); });
+          if (next) next.addEventListener('click', function () { go(idx + 1); start(); });
+          track.addEventListener('scroll', function () { window.requestAnimationFrame(sync); }, { passive: true });
+          if (car) { car.addEventListener('mouseenter', stop); car.addEventListener('mouseleave', start); }
+          track.addEventListener('pointerdown', function () { dragging = true; });
+          window.addEventListener('pointerup', function () { dragging = false; });
+          window.addEventListener('resize', function () { track.scrollTo({ left: idx * track.clientWidth }); });
+          start();
+        }
       } catch (e) {}
 
       function fomoLang() { return (localStorage.getItem('menes_lang_v2') === 'fr') ? 'fr' : 'en'; }
@@ -139,28 +140,32 @@
         }
       } catch (e) {}
 
-      // Cart reservation timer (FOMO) — persists per session, loops so it never truly expires
-      try {
-        var CART_RES_KEY = 'menes_cart_reserve';
-        var CART_RES_MS = 15 * 60 * 1000;
-        var ctEl = document.getElementById('cartFomoTimer');
-        var cartItems = function () { try { return JSON.parse(localStorage.getItem('menes_cart') || '[]'); } catch (e) { return []; } };
-        var tickCart = function () {
-          if (!ctEl) return;
-          var items = cartItems();
-          if (!Array.isArray(items) || !items.length) { ctEl.classList.add('hidden'); sessionStorage.removeItem(CART_RES_KEY); return; }
-          var start = Number(sessionStorage.getItem(CART_RES_KEY));
-          if (!start || !isFinite(start)) { start = Date.now(); sessionStorage.setItem(CART_RES_KEY, String(start)); }
-          var remain = CART_RES_MS - (Date.now() - start);
-          if (remain <= 0) { start = Date.now(); sessionStorage.setItem(CART_RES_KEY, String(start)); remain = CART_RES_MS; }
-          var m = Math.floor(remain / 60000), s = Math.floor((remain % 60000) / 1000);
-          ctEl.innerHTML = (fomoLang() === 'fr'
-            ? '⏳ Panier réservé <strong>' + pad(m) + ':' + pad(s) + '</strong> — passe ta commande avant qu\u2019il soit libéré'
-            : '⏳ Cart reserved <strong>' + pad(m) + ':' + pad(s) + '</strong> — check out before it\u2019s released');
-          ctEl.classList.remove('hidden');
-        };
-        tickCart(); setInterval(tickCart, 1000);
-      } catch (e) {}
+      // Cart reservation timer (FOMO) — starts after DOM is ready (#cartFomoTimer is later in the page)
+      function startCartFomo() {
+        try {
+          var CART_RES_KEY = 'menes_cart_reserve';
+          var CART_RES_MS = 15 * 60 * 1000;
+          var cartItems = function () { try { return JSON.parse(localStorage.getItem('menes_cart') || '[]'); } catch (e) { return []; } };
+          var tickCart = function () {
+            var ctEl = document.getElementById('cartFomoTimer');
+            if (!ctEl) return;
+            var items = cartItems();
+            if (!Array.isArray(items) || !items.length) { ctEl.classList.add('hidden'); sessionStorage.removeItem(CART_RES_KEY); return; }
+            var start = Number(sessionStorage.getItem(CART_RES_KEY));
+            if (!start || !isFinite(start)) { start = Date.now(); sessionStorage.setItem(CART_RES_KEY, String(start)); }
+            var remain = CART_RES_MS - (Date.now() - start);
+            if (remain <= 0) { start = Date.now(); sessionStorage.setItem(CART_RES_KEY, String(start)); remain = CART_RES_MS; }
+            var m = Math.floor(remain / 60000), s = Math.floor((remain % 60000) / 1000);
+            ctEl.innerHTML = (fomoLang() === 'fr'
+              ? '⏳ Panier réservé <strong>' + pad(m) + ':' + pad(s) + '</strong> — passe ta commande avant qu\u2019il soit libéré'
+              : '⏳ Cart reserved <strong>' + pad(m) + ':' + pad(s) + '</strong> — check out before it\u2019s released');
+            ctEl.classList.remove('hidden');
+          };
+          tickCart(); setInterval(tickCart, 1000);
+        } catch (e) {}
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startCartFomo);
+      else startCartFomo();
     })();
   </script>
 
