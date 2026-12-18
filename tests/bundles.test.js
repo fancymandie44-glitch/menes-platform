@@ -18,7 +18,10 @@ assert.ok(bundles.canPurchase(bundles.bySlug('essentials'), LIVE));
 assert.ok(bundles.countdownParts(LOCKED).days >= 0);
 assert.ok(bundles.countdownParts(LIVE).live);
 
-assert.ok(bundles.BUNDLES.length === 3, 'three bundles');
+assert.ok(bundles.BUNDLES.length === 4, 'four bundles');
+assert.ok(bundles.isReady(bundles.bySlug('7even-socks')), '7even socks pack must be sellable');
+assert.strictEqual(bundles.bySlug('7even-socks').price, 50);
+assert.notStrictEqual(bundles.bySlug('7even-socks').kind, 'builder', '7even is a fixed pack, no pair picking');
 assert.strictEqual(bundles.bySlug('kultur-steps').kind, 'builder');
 assert.strictEqual(bundles.bySlug('kultur-steps').pairCount, 2);
 assert.strictEqual(bundles.bySlug('kultur-steps').fixedPairId, 'kultur');
@@ -33,7 +36,7 @@ assert.strictEqual(bundles.bySlug('kultur-steps').price, 34.99);
 assert.ok(bundles.isReady(bundles.bySlug('holiday-exclusive')), 'holiday must be sellable at 329.99');
 assert.strictEqual(bundles.bySlug('holiday-exclusive').price, 329.99);
 assert.strictEqual(bundles.bySlug('holiday-exclusive').featured, true);
-assert.ok(bundles.sorted()[0].slug === 'holiday-exclusive', 'holiday pack leads the grid');
+assert.ok(bundles.sorted()[0].slug === '7even-socks', '7even socks Christmas special leads the grid');
 assert.ok(bundles.visibleOnGrid(bundles.bySlug('essentials')));
 
 const unit = bundles.UNIT_PRICES;
@@ -68,6 +71,8 @@ const store = {
   products: [{ id: 'hat', name: 'Hat', price: 89, active: true, stock: 3 }],
   discounts: [],
   site: {},
+  // Holiday Exclusive is out of stock by default (limit 0); force stock here to test its pricing path.
+  bundles: { remaining: { 'bundle-holiday-exclusive': 5 } },
 };
 const customer = { name: 'A', email: 'a@b.com', phone: '5141112222', address: '1 rue' };
 
@@ -128,8 +133,8 @@ bundles.CLIENT_DISCOUNT.percent = null;
 const cfg = fs.readFileSync(path.join(__dirname, '../data/bundles.js'), 'utf8');
 assert.ok(!cfg.includes('TODO'), 'no TODO in bundle config');
 
-assert.strictEqual(bundles.bySlug('essentials').limit, 5);
-assert.strictEqual(bundles.bySlug('holiday-exclusive').limit, 2);
+assert.strictEqual(bundles.bySlug('essentials').limit, 2);
+assert.strictEqual(bundles.bySlug('holiday-exclusive').limit, 0);
 assert.strictEqual(bundles.bySlug('kultur-steps').limit, null);
 
 const stockStore = {
@@ -169,8 +174,8 @@ const stockStore = {
     { status: 'paid', items: [{ id: 'bundle-holiday-exclusive', qty: 2 }] },
   ],
 };
-assert.ok(!bundles.canPurchase(bundles.bySlug('essentials'), LIVE, stockStore), 'essentials capped at 5');
-assert.ok(!bundles.canPurchase(bundles.bySlug('holiday-exclusive'), LIVE, stockStore), 'holiday capped at 2');
+assert.ok(!bundles.canPurchase(bundles.bySlug('essentials'), LIVE, stockStore), 'essentials capped at 2');
+assert.ok(!bundles.canPurchase(bundles.bySlug('holiday-exclusive'), LIVE, stockStore), 'holiday out of stock (limit 0)');
 assert.ok(bundles.canPurchase(bundles.bySlug('kultur-steps'), LIVE, stockStore), 'kultur steps stay unlimited');
 assert.ok(!bundles.pairAvailable(stockStore, 'noir'), 'sold-out pair is unavailable');
 assert.ok(bundles.pairAvailable(stockStore, 'jaune'));
@@ -179,7 +184,7 @@ assert.ok(!bundles.validateBundleStock(stockStore, bundles.bySlug('kultur-steps'
 
 const oneLeft = {
   ...stockStore,
-  orders: [{ status: 'paid', items: [{ id: 'bundle-essentials', qty: 4 }] }],
+  orders: [{ status: 'paid', items: [{ id: 'bundle-essentials', qty: 1 }] }],
 };
 assert.strictEqual(bundles.bundleRemaining(oneLeft, bundles.bySlug('essentials')), 1);
 const fourth = buildTrustedOrder(oneLeft, {
@@ -196,8 +201,8 @@ assert.strictEqual(pub.bundles.remaining['bundle-essentials'], 0);
 assert.strictEqual(pub.bundles.remaining['bundle-holiday-exclusive'], 0);
 assert.ok(!('bundle-kultur-steps' in pub.bundles.remaining), 'kultur steps stay unlimited');
 const freshPub = publicStore({ products: [], orders: [] });
-assert.strictEqual(freshPub.bundles.remaining['bundle-essentials'], 5);
-assert.strictEqual(freshPub.bundles.remaining['bundle-holiday-exclusive'], 2);
+assert.strictEqual(freshPub.bundles.remaining['bundle-essentials'], 2);
+assert.strictEqual(freshPub.bundles.remaining['bundle-holiday-exclusive'], 0);
 assert.strictEqual(pub.bundles.pairs.noir, false);
 assert.strictEqual(pub.bundles.pairs.jaune, true);
 assert.strictEqual(pub.bundles.hats.camo, true);
@@ -227,7 +232,7 @@ assert.ok(bundles.validateLine(bundles.bySlug('holiday-exclusive'), { pairs: ['n
 assert.ok(!bundles.validateLine(bundles.bySlug('holiday-exclusive'), { pairs: ['noir', 'jaune', 'rose'], hatColor: 'camo' }).error);
 assert.ok(bundles.validateLine(bundles.bySlug('essentials'), { pairs: ['noir', 'jaune'], boxerColor: 'red', boxerSize: 'M', hatColor: 'camo' }).error, 'camo is holiday-only');
 assert.strictEqual(bundles.HAT_OPTIONS[0].id, 'camo', 'camo is the first hat');
-const hatStore = { products: JSON.parse(JSON.stringify(stockStore.products)), orders: [], inventory: { hats: { camo: 5 } } };
+const hatStore = { products: JSON.parse(JSON.stringify(stockStore.products)), orders: [], inventory: { hats: { camo: 5 } }, bundles: { remaining: { 'bundle-holiday-exclusive': 5 } } };
 assert.ok(bundles.validateBundleStock(hatStore, bundles.bySlug('holiday-exclusive'), { pairs: ['jaune', 'rose', 'jaune'], hatColor: 'brown' }, 1).error, 'brown hat is sold out');
 assert.ok(!bundles.validateBundleStock(hatStore, bundles.bySlug('holiday-exclusive'), { pairs: ['jaune', 'rose', 'jaune'], hatColor: 'black' }, 1).error);
 hatStore.products.find((p) => p.id === 'menes-kltr-trucker-hat').variants.find((v) => v.options.Color === 'Black').stock = 0;
@@ -258,7 +263,7 @@ assert.ok(shopBundlesJs.includes('function remainingCopy'), 'shop shows leftover
 assert.ok(shopBundlesJs.includes('function hatLeftCopy'), 'shop shows leftover hat counts');
 assert.ok(shopBundlesJs.includes('Only ${left} packs left'));
 assert.ok(shopBundlesJs.includes('Plus que ${left} packs'));
-assert.strictEqual(bundles.bySlug('essentials').limit, 5);
-assert.strictEqual(bundles.bySlug('holiday-exclusive').limit, 2);
+assert.strictEqual(bundles.bySlug('essentials').limit, 2);
+assert.strictEqual(bundles.bySlug('holiday-exclusive').limit, 0);
 
 console.log('ok: bundles');

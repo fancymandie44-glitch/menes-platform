@@ -1387,7 +1387,9 @@ function applySectionOrder() {
   const pinned = withoutBundles;
   const hero = document.getElementById('heroSection');
   if (!hero) return;
-  let ref = hero;
+  // If the hero is a slide inside the hero carousel, place sections after the
+  // whole carousel — not after the hero slide (which would push them into the track).
+  let ref = hero.closest('.hero-carousel') || hero;
   pinned.forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1415,8 +1417,8 @@ function renderSite() {
   const holidayLine = (B && !B.isDropLive())
     ? (HOLIDAY_ANNOUNCE[currentLang] || HOLIDAY_ANNOUNCE.en)
     : (currentLang === 'fr'
-      ? 'Le temps des fêtes est là. Essentials 99,99. Kultur Steps 34,99. Holiday Exclusive 329,99'
-      : 'Holiday season is here. Essentials 99.99. Kultur Steps 34.99. Holiday Exclusive 329.99');
+      ? '🎄 Spécial Noël — 7even Socks a Week à 50$ (au lieu de 91$). Offre limitée · se termine ce soir.'
+      : '🎄 Christmas special — 7even Socks a Week for 50$ (was 91$). Limited · ends tonight.');
   toggle('announceBar', sec.announcement !== false);
   document.getElementById('announceBar').textContent = holidayLine;
 

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/shop.css?v=20261108x">
+  <link rel="stylesheet" href="/shop.css?v=20261217fomo2">
   <script>
     // Prefer English before shop.js loads (avoids French flash)
     try {
@@ -46,17 +46,128 @@
     </div>
   </nav>
 
-  <header class="hero" id="heroSection">
-    <div class="hero-bg" id="heroBg">
-      <video id="heroVideo" class="hero-video hidden" autoplay muted loop playsinline poster=""></video>
+  <section class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="MENES">
+    <div class="hero-carousel-track" id="heroCarouselTrack">
+
+      <a class="hc-slide hc-slide-banner" href="/bundle/7even-socks" aria-label="7even Socks a Week — Shop now">
+        <img class="hc-banner-img" src="/images/menes-essentials-banner.jpg" alt="MENES Everyday Essentials — 7even Socks a Week" width="1024" height="390" fetchpriority="high">
+        <span class="promo-banner-overlay">
+          <span class="promo-banner-btn" id="promoBannerBtn">Shop now</span>
+          <span class="promo-banner-ship" id="promoDelivery"></span>
+          <span class="promo-banner-timer" id="promoOfferTimer"></span>
+        </span>
+      </a>
+
+      <header class="hero hc-slide" id="heroSection">
+        <div class="hero-bg" id="heroBg">
+          <video id="heroVideo" class="hero-video hidden" autoplay muted loop playsinline poster=""></video>
+        </div>
+        <div class="hero-inner">
+          <p class="hero-tag" id="heroTag"></p>
+          <h1 id="heroTitle">MENES</h1>
+          <p class="hero-sub" id="heroSubtitle"></p>
+          <a href="#shopBundles" class="hero-cta" id="heroCta">Shop the holiday drop</a>
+        </div>
+      </header>
+
     </div>
-    <div class="hero-inner reveal">
-      <p class="hero-tag" id="heroTag"></p>
-      <h1 id="heroTitle">MENES</h1>
-      <p class="hero-sub" id="heroSubtitle"></p>
-      <a href="#shopBundles" class="hero-cta" id="heroCta">Shop the holiday drop</a>
+    <button type="button" class="hc-nav hc-prev" id="hcPrev" aria-label="Précédent">&#8249;</button>
+    <button type="button" class="hc-nav hc-next" id="hcNext" aria-label="Suivant">&#8250;</button>
+    <div class="hc-dots" id="hcDots">
+      <button type="button" class="hc-dot active" data-i="0" aria-label="1"></button>
+      <button type="button" class="hc-dot" data-i="1" aria-label="2"></button>
     </div>
-  </header>
+  </section>
+  <script>
+    (function () {
+      // Delivery estimate on the socks slide
+      try {
+        var lang = 'en';
+        var ls = localStorage.getItem('menes_lang_v2');
+        if (ls === 'fr' || ls === 'en') lang = ls;
+        var days = 3, d = new Date(), added = 0;
+        while (added < days) { d.setDate(d.getDate() + 1); var wd = d.getDay(); if (wd !== 0 && wd !== 6) added++; }
+        var locale = lang === 'fr' ? 'fr-CA' : 'en-CA';
+        var dateStr = d.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' });
+        var ship = document.getElementById('promoDelivery');
+        var btn = document.getElementById('promoBannerBtn');
+        if (btn) btn.textContent = lang === 'fr' ? 'Magasiner' : 'Shop now';
+        if (ship) ship.textContent = lang === 'fr'
+          ? ('Commande aujourd\u2019hui \u2014 re\u00e7ois-la d\u2019ici ' + dateStr + ' \u00b7 livraison ' + days + ' jours')
+          : ('Order today \u2014 get it by ' + dateStr + ' \u00b7 ' + days + '-day shipping');
+      } catch (e) {}
+
+      // Auto-rotating left/right hero carousel
+      try {
+        var track = document.getElementById('heroCarouselTrack');
+        if (track) {
+          var dots = Array.prototype.slice.call(document.querySelectorAll('#hcDots .hc-dot'));
+          var car = document.getElementById('heroCarousel');
+          var n = track.children.length, idx = 0, timer = null, dragging = false;
+          function update() { dots.forEach(function (dt, i) { dt.classList.toggle('active', i === idx); }); }
+          function go(i) { idx = (i % n + n) % n; track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' }); update(); }
+          function sync() { var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== idx) { idx = i; update(); } }
+          function start() { stop(); timer = setInterval(function () { if (!document.hidden && !dragging) go(idx + 1); }, 5000); }
+          function stop() { if (timer) { clearInterval(timer); timer = null; } }
+          dots.forEach(function (dt) { dt.addEventListener('click', function () { go(Number(dt.dataset.i)); start(); }); });
+          var prev = document.getElementById('hcPrev'), next = document.getElementById('hcNext');
+          if (prev) prev.addEventListener('click', function () { go(idx - 1); start(); });
+          if (next) next.addEventListener('click', function () { go(idx + 1); start(); });
+          track.addEventListener('scroll', function () { window.requestAnimationFrame(sync); }, { passive: true });
+          if (car) { car.addEventListener('mouseenter', stop); car.addEventListener('mouseleave', start); }
+          track.addEventListener('pointerdown', function () { dragging = true; });
+          window.addEventListener('pointerup', function () { dragging = false; });
+          window.addEventListener('resize', function () { track.scrollTo({ left: idx * track.clientWidth }); });
+          start();
+        }
+      } catch (e) {}
+
+      function fomoLang() { return (localStorage.getItem('menes_lang_v2') === 'fr') ? 'fr' : 'en'; }
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+      // Offer countdown — resets at midnight (perpetual "ends today")
+      try {
+        var offerEl = document.getElementById('promoOfferTimer');
+        if (offerEl) {
+          var tickOffer = function () {
+            var now = new Date();
+            var end = new Date(now); end.setHours(23, 59, 59, 999);
+            var ms = Math.max(0, end - now);
+            var h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
+            offerEl.textContent = (fomoLang() === 'fr' ? '🎄 Offre de Noël — se termine dans ' : '🎄 Christmas offer — ends in ') + pad(h) + ':' + pad(m) + ':' + pad(s);
+          };
+          tickOffer(); setInterval(tickOffer, 1000);
+        }
+      } catch (e) {}
+
+      // Cart reservation timer (FOMO) — starts after DOM is ready (#cartFomoTimer is later in the page)
+      function startCartFomo() {
+        try {
+          var CART_RES_KEY = 'menes_cart_reserve';
+          var CART_RES_MS = 15 * 60 * 1000;
+          var cartItems = function () { try { return JSON.parse(localStorage.getItem('menes_cart') || '[]'); } catch (e) { return []; } };
+          var tickCart = function () {
+            var ctEl = document.getElementById('cartFomoTimer');
+            if (!ctEl) return;
+            var items = cartItems();
+            if (!Array.isArray(items) || !items.length) { ctEl.classList.add('hidden'); sessionStorage.removeItem(CART_RES_KEY); return; }
+            var start = Number(sessionStorage.getItem(CART_RES_KEY));
+            if (!start || !isFinite(start)) { start = Date.now(); sessionStorage.setItem(CART_RES_KEY, String(start)); }
+            var remain = CART_RES_MS - (Date.now() - start);
+            if (remain <= 0) { start = Date.now(); sessionStorage.setItem(CART_RES_KEY, String(start)); remain = CART_RES_MS; }
+            var m = Math.floor(remain / 60000), s = Math.floor((remain % 60000) / 1000);
+            ctEl.innerHTML = (fomoLang() === 'fr'
+              ? '⏳ Panier réservé <strong>' + pad(m) + ':' + pad(s) + '</strong> — passe ta commande avant qu\u2019il soit libéré'
+              : '⏳ Cart reserved <strong>' + pad(m) + ':' + pad(s) + '</strong> — check out before it\u2019s released');
+            ctEl.classList.remove('hidden');
+          };
+          tickCart(); setInterval(tickCart, 1000);
+        } catch (e) {}
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startCartFomo);
+      else startCartFomo();
+    })();
+  </script>
 
   <section id="trustBar" class="trust-bar hidden"></section>
 
@@ -237,6 +348,7 @@
       <h3 data-i18n="cart_title">Cart</h3>
       <button id="closeCart" aria-label="Fermer">✕</button>
     </div>
+    <div id="cartFomoTimer" class="cart-fomo-timer hidden" role="status" aria-live="polite"></div>
     <div id="cartItems" class="cart-items"></div>
     <div id="cartShipUnlock" class="cart-ship-unlock hidden"></div>
     <div id="cartUpsells" class="cart-upsells hidden">
@@ -527,9 +639,9 @@
   <div id="menesCursorRing" class="menes-cursor-ring" aria-hidden="true"></div>
 
   <script src="/config.js?v=20260805b"></script>
-  <script src="/data/bundles.js?v=20261128a"></script>
-  <script src="/shop-bundles.js?v=20261128a"></script>
-  <script src="/shop.js?v=20261108z"></script>
+  <script src="/data/bundles.js?v=20261217fomo"></script>
+  <script src="/shop-bundles.js?v=20261217xmas"></script>
+  <script src="/shop.js?v=20261217fomo"></script>
   <script src="/shop-track.js?v=20261108x"></script>
 </body>
 </html>

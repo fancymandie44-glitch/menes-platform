@@ -123,12 +123,12 @@ function run() {
   assert(shopBundlesJs.includes('pairAvailable'), 'sold-out pairs must show as unavailable');
   assert(shopBundlesJs.includes('data-hat'), 'holiday pack lets shoppers pick a hat');
   assert(bundleJs.includes("id: 'camo'"), 'camo hat is the priority holiday pick');
-  assert(bundleJs.includes('limit: 2') && bundleJs.includes('limit: 5'), 'holiday 2 / essentials 5');
+  assert(bundleJs.includes('limit: 0') && bundleJs.includes('limit: 2'), 'holiday sold out / essentials 2');
   assert(shopBundlesJs.includes('function remainingCopy'), 'customers see leftover pack counts');
   assert(shopBundlesJs.includes('function hatLeftCopy'), 'customers see leftover hat counts');
   assert(shopBundlesJs.includes('Only ${left} packs left'));
   assert(shopBundlesJs.includes('Plus que ${left} packs'));
-  assert(shopJs.includes('Holiday season is here'), 'after the drop the timer copy is gone');
+  assert(shopJs.includes('Christmas special'), 'after the drop the announcement leads with the Christmas special');
   assert(shopJs.includes('COMMUNITY_PHOTOS'), 'community gallery must include We Wear MENES photos');
   assert(shopJs.includes('/images/community/hat-outdoor.jpg'), 'community hat photo must ship with the shop');
   assert(shopJs.includes('function galleryDedupeKey'), 'instagram data-uri posts must not collapse into one tile');

@@ -131,8 +131,52 @@
   const KULTUR_DEAL = dealCopy(KULTUR_STEPS_COMPARE, 34.99);
   const ESSENTIALS_DEAL = dealCopy(ESSENTIALS_COMPARE, 99.99);
   const HOLIDAY_DEAL = dealCopy(HOLIDAY_COMPARE, 329.99);
+  const SEVEN_COMPARE = cad(UNIT_PRICES.pairColor * 7);
+  const SEVEN_DEAL = dealCopy(SEVEN_COMPARE, 50);
 
   const BUNDLES = [
+    {
+      id: 'bundle-7even-socks',
+      slug: '7even-socks',
+      published: true,
+      featured: true,
+      kind: 'pack',
+      order: 0,
+      badge: { fr: '🎄 Spécial Noël', en: '🎄 Christmas special' },
+      name: { fr: '7EVEN SOCKS A WEEK', en: '7EVEN SOCKS A WEEK' },
+      tagline: {
+        fr: 'Le cadeau de Noël parfait. 7 paires, une pour chaque jour.',
+        en: 'The perfect Christmas gift. 7 pairs, one for each day.',
+      },
+      description: {
+        fr: `Spécial Noël : les 7 paires MENES premium, une dans chaque couleur, une pour chaque jour de la semaine. Le cadeau idéal. ${SEVEN_DEAL.fr}`,
+        en: `Christmas special: all 7 premium MENES pairs, one in every color, one for each day of the week. The perfect gift. ${SEVEN_DEAL.en}`,
+      },
+      seoTitle: {
+        fr: '7EVEN SOCKS A WEEK | Spécial Noël — 7 paires MENES à 50$',
+        en: '7EVEN SOCKS A WEEK | Christmas special — 7 MENES pairs for 50$',
+      },
+      seoDescription: {
+        fr: 'Spécial Noël MENES : 7EVEN SOCKS A WEEK. 7 paires de chaussettes premium, une pour chaque jour, à 50$ au lieu de 91$.',
+        en: 'MENES Christmas special: 7EVEN SOCKS A WEEK. 7 pairs of premium socks, one for each day, 50$ instead of 91$.',
+      },
+      image: '/images/menes-essentials-banner.jpg',
+      price: 50,
+      comparePrice: SEVEN_COMPARE,
+      currency: 'CAD',
+      urgency: { fr: 'Offre de Noël — se termine ce soir', en: 'Christmas offer — ends tonight' },
+      highlights: {
+        fr: ['🎄 Édition de Noël — 7 paires', 'Une couleur par jour', SEVEN_DEAL.hitFr],
+        en: ['🎄 Christmas edition — 7 pairs', 'One color a day', SEVEN_DEAL.hitEn],
+      },
+      included: {
+        fr: ['7 paires MENES — une dans chaque couleur (noir, jaune, rouge, vert, violet, cyan, rose)'],
+        en: ['7 MENES pairs — one in each color (black, yellow, red, green, purple, cyan, pink)'],
+      },
+      sizes: [],
+      limit: null,
+      stock: null,
+    },
     {
       id: 'bundle-kultur-steps',
       slug: 'kultur-steps',
@@ -219,7 +263,7 @@
       },
       pairCount: 2,
       pairOptions: PAIR_OPTIONS,
-      limit: 5,
+      limit: 2,
       hat: true,
       hatOptions: HAT_OPTIONS.filter((h) => !h.virtual),
       defaultHatId: 'orange',
@@ -273,7 +317,7 @@
       hat: true,
       hatOptions: HAT_OPTIONS,
       defaultHatId: 'camo',
-      limit: 2,
+      limit: 0,
       sizes: [],
       stock: null,
       allowDuplicatePairs: true,
@@ -344,6 +388,11 @@
   function bundleRemaining(store, bundle) {
     const limit = bundleLimit(bundle);
     if (limit == null) return Infinity;
+    const override = store?.bundles?.remaining;
+    if (override && Object.prototype.hasOwnProperty.call(override, bundle.id)) {
+      const n = Number(override[bundle.id]);
+      if (Number.isFinite(n)) return Math.max(0, n);
+    }
     if (store?.bundles?.soldOut && Object.prototype.hasOwnProperty.call(store.bundles.soldOut, bundle.id) && !Array.isArray(store.orders)) {
       return store.bundles.soldOut[bundle.id] ? 0 : 1;
     }
