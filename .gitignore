@@ -8,6 +8,13 @@ dist
 .env.*
 !.env.example
 backups/
+docs/command/design/secrets/*
+!docs/command/design/secrets/.gitkeep
+command/secrets/*
+!command/secrets/.gitkeep
+command/.env
+command/certs/*
+!command/certs/.gitkeep
 .DS_Store
 Thumbs.db
 MENES-VETEMENTS-extracted

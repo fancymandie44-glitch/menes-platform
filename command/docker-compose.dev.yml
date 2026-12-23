@@ -1,0 +1,14 @@
+# Local overlay: reachable from the PC and from an iPad on the same Wi-Fi.
+# Postgres and Redis stay unpublished.
+services:
+  caddy:
+    ports: !override
+      - "0.0.0.0:${COMMAND_HTTP_PORT:-8088}:80"
+      - "0.0.0.0:${COMMAND_HTTPS_PORT:-8443}:443"
+    volumes: !override
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    environment:
+      COMMAND_DOMAIN: ":80"

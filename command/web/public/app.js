@@ -1,0 +1,444 @@
+const appState = document.getElementById("appState");
+const aiState = document.getElementById("aiState");
+const agentsState = document.getElementById("agentsState");
+const appFacts = document.getElementById("appFacts");
+const aiFacts = document.getElementById("aiFacts");
+const agentFacts = document.getElementById("agentFacts");
+const healthNote = document.getElementById("healthNote");
+const loginPanel = document.getElementById("loginPanel");
+const resetPanel = document.getElementById("resetPanel");
+const appPanel = document.getElementById("appPanel");
+const forgotForm = document.getElementById("forgotForm");
+const resetForm = document.getElementById("resetForm");
+const forgotNote = document.getElementById("forgotNote");
+const resetError = document.getElementById("resetError");
+const phaseBanner = document.getElementById("phaseBanner");
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+const loginNote = document.getElementById("loginNote");
+const totpField = document.getElementById("totpField");
+const sessionBar = document.getElementById("sessionBar");
+const sessionLabel = document.getElementById("sessionLabel");
+const sessionFacts = document.getElementById("sessionFacts");
+const jobFacts = document.getElementById("jobFacts");
+const jobsNote = document.getElementById("jobsNote");
+const fileFacts = document.getElementById("fileFacts");
+const backupNote = document.getElementById("backupNote");
+const aiNote = document.getElementById("aiNote");
+const askAnswer = document.getElementById("askAnswer");
+const alertFacts = document.getElementById("alertFacts");
+const ledgerNote = document.getElementById("ledgerNote");
+const ledgerFacts = document.getElementById("ledgerFacts");
+const shopNote = document.getElementById("shopNote");
+const shopFacts = document.getElementById("shopFacts");
+const totpPanel = document.getElementById("totpPanel");
+const totpSetupBtn = document.getElementById("totpSetupBtn");
+const totpSecretNote = document.getElementById("totpSecretNote");
+const totpEnableForm = document.getElementById("totpEnableForm");
+
+let currentUser = null;
+let healthTimer = null;
+
+function setState(el, value) {
+  el.textContent = value || "inconnu";
+  el.className = "state " + String(value || "").toLowerCase();
+}
+
+function fill(list, rows) {
+  list.innerHTML = rows
+    .map(([k, v]) => `<li><span>${k}</span><strong>${v}</strong></li>`)
+    .join("");
+}
+
+function agentsSummary(agents) {
+  const values = Object.values(agents || {});
+  if (!values.length) return "unavailable";
+  if (values.every((v) => v === "unavailable")) return "unavailable";
+  if (values.some((v) => v === "down")) return "down";
+  return "standby";
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    credentials: "include",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error || "requête refusée");
+    err.status = res.status;
+    err.totpRequired = !!data.totpRequired;
+    throw err;
+  }
+  return data;
+}
+
+function showLogin() {
+  currentUser = null;
+  loginPanel.hidden = false;
+  resetPanel.hidden = true;
+  appPanel.hidden = true;
+  sessionBar.hidden = true;
+  if (phaseBanner) {
+    phaseBanner.textContent =
+      "Mode local, sans VPS. Si le PC est éteint, COMMAND s’arrête. Connectez-vous pour ouvrir le tableau de bord.";
+  }
+  if (healthTimer) {
+    clearInterval(healthTimer);
+    healthTimer = null;
+  }
+}
+
+function showApp(user) {
+  currentUser = user;
+  loginPanel.hidden = true;
+  resetPanel.hidden = true;
+  appPanel.hidden = false;
+  sessionBar.hidden = false;
+  if (phaseBanner) {
+    phaseBanner.textContent =
+      "Mode local, sans VPS. Si le PC est éteint, COMMAND s’arrête. Session ouverte sur cet appareil.";
+  }
+  sessionLabel.textContent = `${user.username} · ${user.role}`;
+  totpPanel.hidden = user.role !== "owner";
+  if (!healthTimer) healthTimer = setInterval(loadDashboard, 15000);
+}
+
+function renderHealth(data) {
+  const app = data.application || {};
+  setState(appState, app.status);
+  fill(appFacts, [
+    ["API", app.api || "—"],
+    ["PostgreSQL", app.postgres || "—"],
+    ["Redis", app.redis || "—"],
+    ["Disque", app.disk || "—"],
+    ["Boots", app.runtime ? String(app.runtime.boot_count) : "—"],
+  ]);
+
+  const ai = data.ai || {};
+  setState(aiState, ai.status);
+  fill(aiFacts, [
+    ["Fournisseur", ai.provider || "aucun"],
+    ["Plafond mensuel", ai.monthlyUsdCap != null ? `${ai.monthlyUsdCap} USD` : "—"],
+    ["Détail", ai.reason || "disponible"],
+  ]);
+
+  const agents = data.agents || {};
+  setState(agentsState, agentsSummary(agents));
+  fill(
+    agentFacts,
+    Object.entries(agents).map(([name, status]) => [name, status])
+  );
+
+  healthNote.textContent =
+    (data.note || "") +
+    (data.checkedAt ? ` · ${new Date(data.checkedAt).toLocaleString("fr-CA")}` : "");
+}
+
+async function loadSessions() {
+  const data = await api("/api/auth/sessions");
+  sessionFacts.innerHTML = (data.sessions || [])
+    .filter((session) => !session.revoked)
+    .map((session) => {
+      const label = `${session.current ? "cet appareil" : session.ip || "session"} · ${session.revoked ? "révoquée" : "active"}`;
+      const action = session.revoked
+        ? ""
+        : ` <button type="button" data-revoke="${session.id}">Révoquer</button>`;
+      return `<li><span>${label}</span><strong>${new Date(session.lastSeenAt).toLocaleString("fr-CA")}${action}</strong></li>`;
+    })
+    .join("");
+}
+
+async function loadJobs() {
+  const data = await api("/api/jobs");
+  if (jobsNote) {
+    jobsNote.textContent = `${data.effects || 0} effet(s) unique(s). Une reprise ne recrée pas le même effet.`;
+  }
+  jobFacts.innerHTML = (data.jobs || [])
+    .slice(0, 8)
+    .map((job) => {
+      const label = `${job.type} · ${job.status}`;
+      return `<li><span>${label}</span><strong>${job.idempotency_key}</strong></li>`;
+    })
+    .join("");
+}
+
+async function loadDashboard() {
+  healthNote.textContent = "Lecture du tableau de bord…";
+  try {
+    const data = await api("/api/dashboard");
+    showApp(data.user);
+    renderHealth(data.health || {});
+    await loadSessions();
+    await loadJobs();
+    await loadFiles().catch(() => {});
+    await loadAi().catch(() => {});
+    await loadAlerts().catch(() => {});
+    await loadLedger().catch(() => {});
+    await loadShop();
+  } catch (err) {
+    if (err.status === 401) {
+      showLogin();
+      return;
+    }
+    healthNote.textContent = "Impossible de lire le tableau de bord : " + err.message;
+  }
+}
+
+async function loadFiles() {
+  const files = await api("/api/files");
+  const backups = await api("/api/backups");
+  const last = (backups.backups || [])[0];
+  backupNote.textContent = last
+    ? `Dernière opération : ${last.kind} · ${last.status} · ${new Date(last.created_at).toLocaleString("fr-CA")}`
+    : "Aucune sauvegarde encore. Les copies restent sur ce PC.";
+  fileFacts.innerHTML = (files.files || [])
+    .slice(0, 8)
+    .map((file) => `<li><span>${file.name}</span><strong>${file.size_bytes} o</strong></li>`)
+    .join("");
+}
+
+async function loadAi() {
+  const data = await api("/api/ai");
+  aiNote.textContent = `${data.status} · plafond ${data.monthlyUsdCap} USD · dépensé ${data.spentUsd || 0} USD. ${data.reason || ""}`;
+}
+
+async function loadAlerts() {
+  const data = await api("/api/alerts");
+  alertFacts.innerHTML = (data.alerts || [])
+    .slice(0, 8)
+    .map((alert) => `<li><span>${alert.level}</span><strong>${alert.message}</strong></li>`)
+    .join("") || `<li><span>aucune</span><strong>pas d’alerte</strong></li>`;
+}
+
+async function loadLedger() {
+  const data = await api("/api/ledger");
+  ledgerNote.textContent = `Total ${data.totalCents} cents. Ledger Maison Windows reste séparé.`;
+  ledgerFacts.innerHTML = (data.entries || [])
+    .slice(0, 8)
+    .map((entry) => `<li><span>${entry.booked_on} · ${entry.label}</span><strong>${entry.cents}</strong></li>`)
+    .join("");
+}
+
+async function loadShop() {
+  try {
+    const data = await api("/api/shop");
+    shopNote.textContent = `${data.productCount} produit(s) lus. ${data.note}`;
+    shopFacts.innerHTML = (data.products || [])
+      .map((product) => `<li><span>${product.name}</span><strong>${product.price}</strong></li>`)
+      .join("");
+  } catch (err) {
+    shopNote.textContent = "Boutique injoignable. COMMAND reste en ligne.";
+    shopFacts.innerHTML = "";
+  }
+}
+
+document.getElementById("fileForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const content = String(form.get("content") || "");
+  try {
+    await api("/api/files", {
+      method: "POST",
+      body: JSON.stringify({ name: form.get("name"), contentBase64: btoa(unescape(encodeURIComponent(content))) }),
+    });
+    event.target.reset();
+    await loadFiles();
+  } catch (err) {
+    backupNote.textContent = err.message;
+  }
+});
+
+document.getElementById("backupBtn").addEventListener("click", async () => {
+  backupNote.textContent = "Sauvegarde en cours…";
+  try {
+    await api("/api/backups", { method: "POST", body: "{}" });
+    await loadFiles();
+  } catch (err) {
+    backupNote.textContent = err.message;
+  }
+});
+
+document.getElementById("drillBtn").addEventListener("click", async () => {
+  backupNote.textContent = "Test de restauration en cours…";
+  try {
+    const result = await api("/api/backups/restore-drill", { method: "POST", body: "{}" });
+    await loadFiles();
+    backupNote.textContent = `Restauration réussie en ${result.elapsedMs} ms.`;
+  } catch (err) {
+    backupNote.textContent = err.message;
+  }
+});
+
+document.getElementById("askForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try {
+    const data = await api("/api/jarvis/ask", {
+      method: "POST",
+      body: JSON.stringify({ prompt: form.get("prompt") }),
+    });
+    askAnswer.hidden = false;
+    askAnswer.textContent = data.answer;
+  } catch (err) {
+    askAnswer.hidden = false;
+    askAnswer.textContent = err.message;
+  }
+  await loadAi();
+  await loadAlerts();
+});
+
+document.getElementById("ledgerForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try {
+    await api("/api/ledger/entries", {
+      method: "POST",
+      body: JSON.stringify({
+        bookedOn: form.get("bookedOn"),
+        label: form.get("label"),
+        cents: Number(form.get("cents")),
+        accountId: "cash",
+      }),
+    });
+    event.target.reset();
+    await loadLedger();
+  } catch (err) {
+    ledgerNote.textContent = err.message;
+  }
+});
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  loginError.hidden = true;
+  if (loginNote) loginNote.hidden = true;
+  const form = new FormData(loginForm);
+  try {
+    const data = await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        username: form.get("username"),
+        password: form.get("password"),
+        totp: form.get("totp"),
+      }),
+    });
+    loginForm.password.value = "";
+    showApp(data.user);
+    await loadDashboard();
+  } catch (err) {
+    if (err.totpRequired) totpField.hidden = false;
+    loginError.hidden = false;
+    loginError.textContent = err.message;
+  }
+});
+
+document.getElementById("forgotToggle").addEventListener("click", () => {
+  loginPanel.hidden = true;
+  resetPanel.hidden = false;
+  forgotNote.hidden = true;
+  resetError.hidden = true;
+});
+
+document.getElementById("backToLogin").addEventListener("click", showLogin);
+
+forgotForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  resetError.hidden = true;
+  const form = new FormData(forgotForm);
+  try {
+    const data = await api("/api/auth/forgot", {
+      method: "POST",
+      body: JSON.stringify({ username: form.get("username") }),
+    });
+    forgotNote.hidden = false;
+    forgotNote.textContent = data.message;
+    resetForm.username.value = form.get("username");
+  } catch (err) {
+    resetError.hidden = false;
+    resetError.textContent = err.message;
+  }
+});
+
+resetForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  resetError.hidden = true;
+  const form = new FormData(resetForm);
+  try {
+    await api("/api/auth/reset", {
+      method: "POST",
+      body: JSON.stringify({
+        username: form.get("username"),
+        code: form.get("code"),
+        password: form.get("password"),
+      }),
+    });
+    resetForm.password.value = "";
+    resetForm.code.value = "";
+    showLogin();
+    loginNote.hidden = false;
+    loginNote.textContent = "Mot de passe mis à jour. Connectez-vous.";
+  } catch (err) {
+    resetError.hidden = false;
+    resetError.textContent = err.message;
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await api("/api/auth/logout", { method: "POST", body: "{}" }).catch(() => {});
+  showLogin();
+});
+
+document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+
+sessionFacts.addEventListener("click", async (event) => {
+  const id = event.target && event.target.getAttribute("data-revoke");
+  if (!id) return;
+  await api(`/api/auth/sessions/${id}/revoke`, { method: "POST", body: "{}" });
+  if (currentUser && currentUser.sessionId === id) {
+    showLogin();
+    return;
+  }
+  await loadSessions();
+});
+
+totpSetupBtn.addEventListener("click", async () => {
+  const data = await api("/api/auth/totp/setup", { method: "POST", body: "{}" });
+  totpSecretNote.hidden = false;
+  totpSecretNote.textContent = `Secret : ${data.secret} · ${data.otpauth}`;
+  totpEnableForm.hidden = false;
+});
+
+totpEnableForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(totpEnableForm);
+  await api("/api/auth/totp/enable", {
+    method: "POST",
+    body: JSON.stringify({ code: form.get("code") }),
+  });
+  totpSecretNote.textContent = "Double authentification activée.";
+  totpEnableForm.hidden = true;
+});
+
+const standalone =
+  window.navigator.standalone === true ||
+  window.matchMedia("(display-mode: standalone)").matches;
+const isiOS =
+  /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const installBanner = document.getElementById("installBanner");
+if (installBanner && isiOS && !standalone) {
+  installBanner.hidden = false;
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+api("/api/auth/session")
+  .then((data) => {
+    showApp(data.user);
+    return loadDashboard();
+  })
+  .catch(() => showLogin());

@@ -1,0 +1,11 @@
+{
+  "name": "menes-command-api",
+  "version": "0.8.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/server.js",
+  "dependencies": {
+    "hash-wasm": "^4.12.0",
+    "pg": "^8.13.1"
+  }
+}

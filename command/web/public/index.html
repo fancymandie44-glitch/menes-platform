@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="COMMAND" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>MENÈS COMMAND</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="/icons/apple-touch-icon-ipad.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <link rel="icon" href="/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/icons/icon-192.png" alt="" width="36" height="36" />
+      <div>
+        <p class="eyebrow">Local · iPad</p>
+        <h1>MENÈS COMMAND</h1>
+      </div>
+    </div>
+    <div class="session-bar" id="sessionBar" hidden>
+      <p class="host-note" id="sessionLabel"></p>
+      <button type="button" id="logoutBtn">Déconnexion</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="banner" id="phaseBanner">
+      Mode local, sans VPS. Si le PC est éteint, COMMAND s’arrête. Connectez-vous pour ouvrir le tableau de bord.
+    </section>
+
+    <section class="banner install" id="installBanner" hidden>
+      <strong>Installer sur iPad</strong>
+      <p>Safari → Partager → Sur l’écran d’accueil. Utilisez l’adresse HTTPS du PC, sur le même Wi-Fi.</p>
+      <p><a href="/local-ca.pem">Télécharger le certificat local</a>, puis l’autoriser dans Réglages → Général → Informations → Réglages de confiance des certificats.</p>
+    </section>
+
+    <section class="login card" id="loginPanel">
+      <p class="label">Connexion</p>
+      <h2>Ouvrir COMMAND</h2>
+      <p class="note">Identifiant : <strong>mucci514</strong>. Vous pouvez aussi entrer l’email du compte. Le mot de passe est dans <code>command/secrets/owner_password</code>.</p>
+      <form id="loginForm">
+        <label>Identifiant ou email <input name="username" autocomplete="username" value="mucci514" required /></label>
+        <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required /></label>
+        <label id="totpField" hidden>Code 2FA <input name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></label>
+        <p class="error" id="loginError" hidden></p>
+        <p class="note" id="loginNote" hidden></p>
+        <button type="submit">Entrer</button>
+      </form>
+      <button type="button" class="linkish" id="forgotToggle">Mot de passe oublié</button>
+    </section>
+
+    <section class="login card" id="resetPanel" hidden>
+      <p class="label">Réinitialisation</p>
+      <h2>Nouveau mot de passe</h2>
+      <p class="note">Entrez l’identifiant ou l’email. Le code est écrit sur le PC dans <code>command/secrets/password_reset.txt</code>.</p>
+      <form id="forgotForm">
+        <label>Identifiant ou email <input name="username" autocomplete="username" value="mucci514" required /></label>
+        <button type="submit">Créer un code</button>
+      </form>
+      <p class="note" id="forgotNote" hidden></p>
+      <form id="resetForm">
+        <label>Identifiant ou email <input name="username" autocomplete="username" value="mucci514" required /></label>
+        <label>Code <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required /></label>
+        <label>Nouveau mot de passe <input name="password" type="password" autocomplete="new-password" minlength="8" required /></label>
+        <p class="error" id="resetError" hidden></p>
+        <button type="submit">Enregistrer le mot de passe</button>
+      </form>
+      <button type="button" class="linkish" id="backToLogin">Retour à la connexion</button>
+    </section>
+
+    <div id="appPanel" hidden>
+      <section class="grid" aria-live="polite">
+        <article class="card" id="cardApp">
+          <p class="label">Application</p>
+          <p class="state" id="appState">…</p>
+          <ul class="facts" id="appFacts"></ul>
+        </article>
+        <article class="card" id="cardAi">
+          <p class="label">Fournisseur IA</p>
+          <p class="state" id="aiState">…</p>
+          <ul class="facts" id="aiFacts"></ul>
+        </article>
+        <article class="card" id="cardAgents">
+          <p class="label">Agents</p>
+          <p class="state" id="agentsState">…</p>
+          <ul class="facts" id="agentFacts"></ul>
+        </article>
+      </section>
+
+      <p class="note" id="healthNote">Lecture du tableau de bord…</p>
+      <button type="button" id="refreshBtn">Actualiser</button>
+
+      <section class="card sessions" id="sessionsPanel">
+        <p class="label">Sessions</p>
+        <ul class="facts" id="sessionFacts"></ul>
+      </section>
+
+      <section class="card sessions" id="jobsPanel">
+        <p class="label">Jobs</p>
+        <p class="note" id="jobsNote">Les tâches reprennent sans doublon si le worker redémarre.</p>
+        <ul class="facts" id="jobFacts"></ul>
+      </section>
+
+      <section class="card sessions" id="filesPanel">
+        <p class="label">Fichiers et sauvegardes</p>
+        <p class="note" id="backupNote">Sauvegarde locale sur le PC. Pas de copie payante hors site.</p>
+        <form id="fileForm">
+          <label>Nom <input name="name" required /></label>
+          <label>Contenu <input name="content" required /></label>
+          <button type="submit">Enregistrer le fichier</button>
+        </form>
+        <button type="button" id="backupBtn">Sauvegarder maintenant</button>
+        <button type="button" id="drillBtn">Tester la restauration</button>
+        <ul class="facts" id="fileFacts"></ul>
+      </section>
+
+      <section class="card sessions" id="aiPanel">
+        <p class="label">JARVIS</p>
+        <p class="note" id="aiNote">L’application reste en ligne si l’IA est absente. Un plafond bloque le payant.</p>
+        <form id="askForm">
+          <label>Question <input name="prompt" required /></label>
+          <button type="submit">Demander</button>
+        </form>
+        <p class="note" id="askAnswer" hidden></p>
+      </section>
+
+      <section class="card sessions" id="alertPanel">
+        <p class="label">Alertes</p>
+        <ul class="facts" id="alertFacts"></ul>
+      </section>
+
+      <section class="card sessions" id="ledgerPanel">
+        <p class="label">Ledger COMMAND</p>
+        <p class="note" id="ledgerNote">Journal local en cents. Ledger Maison Windows reste inchangé. Si le PC est éteint, COMMAND local s’arrête.</p>
+        <form id="ledgerForm">
+          <label>Date <input name="bookedOn" type="date" required /></label>
+          <label>Libellé <input name="label" required /></label>
+          <label>Cents <input name="cents" inputmode="numeric" required /></label>
+          <button type="submit">Ajouter l’écriture</button>
+        </form>
+        <ul class="facts" id="ledgerFacts"></ul>
+      </section>
+
+      <section class="card sessions" id="shopPanel">
+        <p class="label">Boutique</p>
+        <p class="note" id="shopNote">Lecture seule. mymenes.com reste sur Netlify.</p>
+        <ul class="facts" id="shopFacts"></ul>
+      </section>
+
+      <section class="card sessions" id="totpPanel" hidden>
+        <p class="label">Double authentification</p>
+        <p class="note">Recommandée pour le propriétaire. Ajoutez le secret dans une application TOTP, puis confirmez le code.</p>
+        <button type="button" id="totpSetupBtn">Préparer la 2FA</button>
+        <p class="note" id="totpSecretNote" hidden></p>
+        <form id="totpEnableForm" hidden>
+          <label>Code 2FA <input name="code" inputmode="numeric" maxlength="6" required /></label>
+          <button type="submit">Activer</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+:root {
+  --black: #050505;
+  --ink: #0a0a0a;
+  --panel: #111111;
+  --white: #f4f2ee;
+  --muted: #9a958c;
+  --gold: #c9a84c;
+  --green: #3d9b6e;
+  --red: #c45c4a;
+  --amber: #c4923a;
+  --hairline: #2a2a2a;
+  --font-display: "Syne", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+}
+.brand { display: flex; gap: 12px; align-items: center; }
+.brand img { border-radius: 8px; }
+.eyebrow {
+  margin: 0;
+  color: var(--gold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+h1 {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+}
+.host-note { margin: 0; color: var(--muted); max-width: 280px; text-align: right; font-size: 14px; }
+
+.banner {
+  border: 1px solid var(--hairline);
+  background: var(--ink);
+  padding: 12px 14px;
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.banner.install strong { color: var(--gold); display: block; margin-bottom: 6px; }
+.banner.install p { margin: 0 0 8px; }
+.banner.install p:last-child { margin-bottom: 0; }
+.banner.install a { color: var(--gold); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  padding: 16px;
+  min-height: 220px;
+}
+.label {
+  margin: 0;
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.state {
+  margin: 10px 0 14px;
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+.state.ok { color: var(--green); }
+.state.down { color: var(--red); }
+.state.unavailable, .state.standby, .state.idle { color: var(--amber); }
+
+.facts { list-style: none; margin: 0; padding: 0; }
+.facts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  border-top: 1px solid var(--hairline);
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.facts span { min-width: 0; }
+.facts strong {
+  color: var(--white);
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.note { color: var(--muted); font-size: 14px; margin: 18px 0 12px; }
+button {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid var(--gold);
+  min-height: 44px;
+  padding: 10px 16px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { background: #1a160c; }
+
+.session-bar { display: flex; gap: 12px; align-items: center; }
+.login { max-width: 420px; }
+.linkish {
+  margin-top: 14px;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  color: var(--gold);
+  text-align: left;
+}
+.linkish:hover { background: transparent; text-decoration: underline; }
+.login h2 { margin: 8px 0 0; font-family: var(--font-display); font-size: 24px; }
+.login form, #totpEnableForm, #fileForm, #askForm, #ledgerForm { display: grid; gap: 12px; margin-top: 16px; }
+.login label, #totpEnableForm label, #fileForm label, #askForm label, #ledgerForm label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+.login input, #totpEnableForm input, #fileForm input, #askForm input, #ledgerForm input {
+  background: var(--black);
+  color: var(--white);
+  border: 1px solid var(--hairline);
+  min-height: 44px;
+  padding: 10px 12px;
+  font: inherit;
+}
+.error { color: var(--red); margin: 0; padding-left: 1px; overflow-wrap: anywhere; }
+.sessions { margin-top: 18px; min-height: 0; }
+.sessions button { margin-left: 8px; min-height: 36px; padding: 6px 10px; }
+code { color: var(--gold); }
+
+@media (max-width: 900px) {
+  .top { flex-direction: column; align-items: flex-start; }
+  .host-note { text-align: left; max-width: none; }
+  .grid { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 901px) and (max-width: 1180px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
