@@ -33,6 +33,8 @@ async function commandCenter(pool, redis, fileRoot, urls) {
     activity: activity.rows,
     notifications: notifications.rows,
     agents: agentRows.agents,
+    agentCount: agentRows.agents.length,
+    taskCount: (await pool.query('SELECT count(*)::int AS n FROM agents.tasks')).rows[0].n,
     businesses: [
       { id: 'clothing', name: 'MENÈS Clothing', url: 'https://www.mymenes.com' },
       { id: 'jewelry', name: 'MENÈS Jewelry', url: 'https://www.mymenesjewelry.com' },
@@ -62,6 +64,12 @@ async function handleCore(req, res, ctx) {
   if (req.method === 'GET' && url === '/api/agents') {
     await requirePermission(pool, session, 'command.read');
     send(res, 200, await agents.listAgents(pool));
+    return true;
+  }
+
+  if (req.method === 'POST' && url === '/api/agents') {
+    await requirePermission(pool, session, 'agents.register');
+    send(res, 200, { agent: await agents.registerAgent(pool, session, await readBody(req)) });
     return true;
   }
 
@@ -127,6 +135,12 @@ async function handleCore(req, res, ctx) {
     return true;
   }
 
+  if (req.method === 'POST' && url === '/api/approvals') {
+    await requirePermission(pool, session, 'agents.task');
+    send(res, 200, { approval: await approvals.createApproval(pool, session, await readBody(req)) });
+    return true;
+  }
+
   const approveMatch = url.match(/^\/api\/approvals\/([0-9a-f-]{36})\/(approve|reject)$/i);
   if (req.method === 'POST' && approveMatch) {
     await requirePermission(pool, session, 'approvals.decide');
@@ -170,6 +184,36 @@ async function handleCore(req, res, ctx) {
         LIMIT 30`
     );
     send(res, 200, { audit: events.rows, agentActions: actions.rows });
+    return true;
+  }
+
+  if (req.method === 'GET' && url === '/api/settings') {
+    await requirePermission(pool, session, 'command.read');
+    const health = await collectHealth({ pool, redis, fileRoot, urls });
+    send(res, 200, {
+      user: { username: session.username, role: session.role, email: session.email || null },
+      application: health.application,
+      ai: health.ai,
+      control: await getControl(pool),
+      host: 'local-pc',
+      pcRequired: true,
+      secretsExposed: false,
+    });
+    return true;
+  }
+
+  if (req.method === 'GET' && url === '/api/calendar') {
+    await requirePermission(pool, session, 'command.read');
+    send(res, 200, {
+      source: 'command-scheduler',
+      note: 'Aucun calendrier externe n’est branché. Seuls les engagements réels du scheduler sont listés.',
+      items: [
+        { id: 'heartbeat', title: 'Heartbeat worker', cadence: 'chaque minute', connected: true },
+        { id: 'backup', title: 'Sauvegarde locale', cadence: 'chaque jour UTC', connected: true },
+        { id: 'jarvis-daily', title: 'Priorités JARVIS', cadence: 'chaque jour UTC', connected: true },
+        { id: 'weekly-reports', title: 'Rapports vêtements, bijoux et stratégie', cadence: 'lundi UTC', connected: true },
+      ],
+    });
     return true;
   }
 

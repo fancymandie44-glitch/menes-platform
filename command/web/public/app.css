@@ -146,6 +146,14 @@ button:hover { background: #1a160c; }
 }
 .error { color: var(--red); margin: 0; padding-left: 1px; overflow-wrap: anywhere; }
 .sessions { margin-top: 18px; min-height: 0; }
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.metric-grid .card { min-height: 0; }
+.metric-grid strong { display: block; font-family: var(--font-display); font-size: 28px; margin-top: 8px; }
 .main-nav {
   display: flex;
   flex-wrap: wrap;
@@ -171,9 +179,9 @@ button:hover { background: #1a160c; }
   color: var(--muted);
   font: inherit;
 }
-#taskForm, #memoryForm, #sensitiveForm { display: grid; gap: 12px; margin-top: 16px; }
-#taskForm label, #memoryForm label, #sensitiveForm label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
-#taskForm input, #memoryForm input, #memoryForm select, #sensitiveForm input, #sensitiveForm select {
+#taskForm, #memoryForm, #sensitiveForm, #briefForm, #agentForm, #approvalForm { display: grid; gap: 12px; margin-top: 16px; }
+#taskForm label, #memoryForm label, #sensitiveForm label, #briefForm label, #agentForm label, #approvalForm label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+#taskForm input, #memoryForm input, #memoryForm select, #sensitiveForm input, #sensitiveForm select, #briefForm input, #briefForm select, #agentForm input, #agentForm select, #approvalForm input, #approvalForm select {
   background: var(--black);
   color: var(--white);
   border: 1px solid var(--hairline);
@@ -188,6 +196,7 @@ code { color: var(--gold); }
   .top { flex-direction: column; align-items: flex-start; }
   .host-note { text-align: left; max-width: none; }
   .grid { grid-template-columns: 1fr; }
+  .metric-grid { grid-template-columns: 1fr; }
   .main-nav {
     position: sticky;
     bottom: 0;

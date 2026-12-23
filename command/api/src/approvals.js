@@ -5,12 +5,45 @@ const { logAction } = require('./agents');
 
 async function listApprovals(pool) {
   const result = await pool.query(
-    `SELECT id, action_type, summary, details, status, task_id, decision_note, created_at, decided_at
+    `SELECT id, action_type, business_unit, summary, details, status, task_id, decision_note, created_at, decided_at
        FROM ops.approvals
       ORDER BY created_at DESC
       LIMIT 40`
   );
   return { approvals: result.rows };
+}
+
+async function createApproval(pool, session, body) {
+  const { requireUnit } = require('./agents');
+  const actionType = String(body.actionType || body.action_type || '').trim().slice(0, 80);
+  const summary = String(body.summary || '').trim().slice(0, 500);
+  const businessUnit = requireUnit(body.businessUnit || body.business_unit);
+  const payload = body.payload && typeof body.payload === 'object'
+    ? body.payload
+    : (body.payload_json && typeof body.payload_json === 'object' ? body.payload_json : {});
+  if (actionType.length < 2 || summary.length < 5) {
+    const error = new Error('Type et résumé requis.');
+    error.status = 400;
+    error.code = 'invalid_approval';
+    throw error;
+  }
+  const created = await pool.query(
+    `INSERT INTO ops.approvals (action_type, business_unit, summary, details, status, requested_by)
+     VALUES ($1, $2, $3, $4::jsonb, 'pending', $5)
+     RETURNING id, action_type, business_unit, summary, details, status, task_id, created_at`,
+    [actionType, businessUnit, summary, JSON.stringify(payload), session.id]
+  );
+  await pool.query(
+    `INSERT INTO audit.events (actor, action, result, detail, entity_type, entity_id)
+     VALUES ($1, 'approval.requested', 'ok', $2::jsonb, 'approval', $3)`,
+    [session.username, JSON.stringify({ actionType, businessUnit }), created.rows[0].id]
+  );
+  await pool.query(
+    `INSERT INTO ops.notifications (kind, message, detail)
+     VALUES ('approval', $1, $2::jsonb)`,
+    [`Approbation requise : ${summary}`, JSON.stringify({ approvalId: created.rows[0].id })]
+  );
+  return created.rows[0];
 }
 
 async function decide(pool, session, approvalId, decision, note) {
@@ -74,4 +107,4 @@ async function decide(pool, session, approvalId, decision, note) {
   return updated.rows[0];
 }
 
-module.exports = { listApprovals, decide };
+module.exports = { listApprovals, createApproval, decide };
