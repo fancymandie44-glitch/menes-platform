@@ -1,7 +1,7 @@
 # 4. Design Docker Compose
 
 Fichier de design : [`design/docker-compose.yml`](design/docker-compose.yml).  
-Runtime phase 1 : [`../../command/docker-compose.yml`](../../command/docker-compose.yml). Les images se construisent depuis `command/api`, `command/web` et `command/stub`. Worker, scheduler, JARVIS et monitor sont des processus santé en phase 1 ; le métier arrive aux phases suivantes.
+Runtime local jusqu’à la phase 8 : [`../../command/docker-compose.yml`](../../command/docker-compose.yml). Les images se construisent depuis `command/api`, `command/web`, `command/jobs`, `command/backup`, `command/jarvis` et `command/monitor`.
 
 ## Principes
 

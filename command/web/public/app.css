@@ -133,9 +133,9 @@ button:hover { background: #1a160c; }
 }
 .linkish:hover { background: transparent; text-decoration: underline; }
 .login h2 { margin: 8px 0 0; font-family: var(--font-display); font-size: 24px; }
-.login form, #totpEnableForm { display: grid; gap: 12px; margin-top: 16px; }
-.login label, #totpEnableForm label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
-.login input, #totpEnableForm input {
+.login form, #totpEnableForm, #fileForm, #askForm, #ledgerForm { display: grid; gap: 12px; margin-top: 16px; }
+.login label, #totpEnableForm label, #fileForm label, #askForm label, #ledgerForm label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+.login input, #totpEnableForm input, #fileForm input, #askForm input, #ledgerForm input {
   background: var(--black);
   color: var(--white);
   border: 1px solid var(--hairline);

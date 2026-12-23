@@ -40,6 +40,13 @@ L’URL HTTP `http://192.168.x.x:8088/` ouvre le tableau de bord. L’installati
 
 Le worker et le scheduler tournent en local. Une tâche a une clé unique : si le worker est tué, la reprise ne crée pas un second effet.
 
+## Fichiers, IA, Ledger, boutique
+
+- Fichiers et sauvegardes restent sur le PC. `sh scripts/restore-drill.sh` chronomètre une restauration.
+- JARVIS n’appelle aucun fournisseur payant tant que le propriétaire n’en choisit pas un. Le plafond bloque le payant.
+- Le journal Ledger dans COMMAND est local. Ledger Maison Windows n’est pas déplacé.
+- La boutique est lue seulement. `mymenes.com` reste sur Netlify.
+
 ## Santé
 
 - `application` — API + Postgres + Redis + disque

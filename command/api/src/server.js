@@ -8,6 +8,10 @@ const { collectHealth } = require('./health');
 const fs = require('fs');
 const auth = require('./auth');
 const jobs = require('./jobs');
+const files = require('./files');
+const ledger = require('./ledger');
+const shop = require('./shop');
+const { callJson, backupUrl, jarvisUrl, monitorUrl } = require('./adapters');
 
 function readOwnerPassword() {
   const dir = process.env.OWNER_SECRETS_DIR;
@@ -135,7 +139,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url === '/api/meta') {
       send(res, 200, {
         name: 'MENÈS COMMAND',
-        phase: 3,
+        phase: 8,
         auth: 'session',
         pcRequired: true,
       });
@@ -253,6 +257,140 @@ const server = http.createServer(async (req, res) => {
         idempotencyKey,
         payload: body.payload || {},
       }));
+      return;
+    }
+
+    if (req.method === 'GET' && url === '/api/files') {
+      await requireSession(req);
+      send(res, 200, { files: await files.listFiles(pool) });
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/files') {
+      const session = await requireSession(req);
+      const body = await readBody(req, 3_000_000);
+      send(res, 200, { file: await files.saveFile(pool, fileRoot, session.id, body) });
+      return;
+    }
+
+    const fileMatch = url.match(/^\/api\/files\/([0-9a-f-]{36})$/i);
+    if (req.method === 'GET' && fileMatch) {
+      await requireSession(req);
+      const file = await files.readFile(pool, fileMatch[1]);
+      res.writeHead(200, {
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': `attachment; filename="${file.name.replace(/"/g, '')}"`,
+        'Cache-Control': 'no-store',
+      });
+      res.end(file.bytes);
+      return;
+    }
+
+    if (req.method === 'GET' && url === '/api/backups') {
+      await requireSession(req);
+      send(res, 200, { backups: await files.listBackups(pool) });
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/backups') {
+      const session = await requireSession(req);
+      if (session.role !== 'owner') {
+        send(res, 403, { error: 'Réservé au propriétaire.' });
+        return;
+      }
+      send(res, 200, await callJson(backupUrl() + '/run', { method: 'POST', timeoutMs: 60000 }));
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/backups/restore-drill') {
+      const session = await requireSession(req);
+      if (session.role !== 'owner') {
+        send(res, 403, { error: 'Réservé au propriétaire.' });
+        return;
+      }
+      send(res, 200, await callJson(backupUrl() + '/restore-drill', { method: 'POST', timeoutMs: 120000 }));
+      return;
+    }
+
+    if (req.method === 'GET' && url === '/api/ai') {
+      await requireSession(req);
+      send(res, 200, await callJson(jarvisUrl() + '/ai'));
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/jarvis/ask') {
+      await requireSession(req);
+      const body = await readBody(req);
+      send(res, 200, await callJson(jarvisUrl() + '/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }));
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/ai/settings') {
+      const session = await requireSession(req);
+      if (session.role !== 'owner') {
+        send(res, 403, { error: 'Réservé au propriétaire.' });
+        return;
+      }
+      const body = await readBody(req);
+      send(res, 200, await callJson(jarvisUrl() + '/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }));
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/costs/limit') {
+      const session = await requireSession(req);
+      if (session.role !== 'owner') {
+        send(res, 403, { error: 'Réservé au propriétaire.' });
+        return;
+      }
+      const body = await readBody(req);
+      const cap = Number(body.monthlyUsdCap);
+      if (!(cap >= 0)) {
+        send(res, 400, { error: 'Plafond invalide.' });
+        return;
+      }
+      await pool.query(
+        'UPDATE cost.limits SET monthly_usd_cap = $1, updated_at = now() WHERE id = 1',
+        [cap]
+      );
+      send(res, 200, { monthlyUsdCap: cap });
+      return;
+    }
+
+    if (req.method === 'GET' && url === '/api/alerts') {
+      await requireSession(req);
+      await callJson(monitorUrl() + '/sample', { method: 'POST' }).catch(() => {});
+      send(res, 200, await callJson(monitorUrl() + '/alerts'));
+      return;
+    }
+
+    if (req.method === 'GET' && url === '/api/ledger') {
+      await requireSession(req);
+      send(res, 200, await ledger.listLedger(pool));
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/ledger/entries') {
+      const session = await requireSession(req);
+      if (session.role !== 'owner' && session.role !== 'operator') {
+        send(res, 403, { error: 'Écriture refusée.' });
+        return;
+      }
+      const body = await readBody(req);
+      send(res, 200, { entry: await ledger.addEntry(pool, session.id, body) });
+      return;
+    }
+
+    if (req.method === 'GET' && url === '/api/shop') {
+      await requireSession(req);
+      send(res, 200, await shop.readShop());
       return;
     }
 

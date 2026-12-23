@@ -16,7 +16,7 @@ Credentials : utilisateur `command`, mot de passe dans un secret fichier, jamais
 | `jarvis` | conversations, choix de modèle, tokens, coût estimé |
 | `files` | métadonnées fichiers (chemin volume, sha256, taille, owner) |
 | `cost` | compteurs hébergement / IA / stockage / API / réseau, plafonds |
-| `ledger` | (plus tard) grand livre, si le propriétaire migre Ledger hors PC |
+| `ledger` | journal COMMAND local en cents ; Ledger Maison Windows reste séparé |
 | `ops` | santé agents, incidents, accusés d’alerte |
 
 Migrations **versionnées** (`schema_migrations` + fichiers `0001_….sql` numérotés). Appliquer au démarrage de `api` en mode déployé, ou via job dédié. Jamais de changement manuel silencieux en prod.
@@ -25,9 +25,9 @@ Migrations **versionnées** (`schema_migrations` + fichiers `0001_….sql` numé
 
 | Quoi | Fréquence | Où |
 | --- | --- | --- |
-| `pg_dump -Fc` | quotidien + avant migration | volume staging puis objet hors site (B2/S3) |
+| `pg_dump -Fc` | quotidien + avant migration | volume local `backup-data` ; copie hors site seulement si le propriétaire la décide |
 | WAL / PITR | option phase ultérieure | même région + copie |
-| Fichiers `file-data` | quotidien incrémental | objet hors site |
+| Fichiers `file-data` | quotidien | archive tar sur `backup-data` |
 | Config Compose + Caddyfile | à chaque changement | git (sans secrets) |
 | Secrets | copie hors ligne propriétaire | gestionnaire / coffre, pas le repo |
 

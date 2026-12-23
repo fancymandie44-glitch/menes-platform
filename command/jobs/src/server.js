@@ -64,6 +64,15 @@ async function waitForSchema() {
 async function processJob(job) {
   const payload = job.payload || {};
   if (payload.sleepMs) await sleep(Number(payload.sleepMs) || 0);
+  if (job.type === 'backup') {
+    const backupUrl = (process.env.BACKUP_URL || 'http://backup:8084').replace(/\/$/, '');
+    const res = await fetch(backupUrl + '/run', { method: 'POST' });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || 'backup failed');
+    const created = await recordEffect(pool, job, { type: 'backup', dir: body.dir });
+    await finishJob(pool, job.id, { effectCreated: created, dir: body.dir });
+    return;
+  }
   if (job.type === 'record_effect' || job.type === 'heartbeat') {
     const created = await recordEffect(pool, job, {
       type: job.type,
@@ -130,6 +139,12 @@ async function schedulerLoop() {
       await enqueueJob(pool, redis, {
         type: 'heartbeat',
         idempotencyKey: `heartbeat:${stamp}`,
+        payload: { source: 'scheduler' },
+      });
+      const day = new Date().toISOString().slice(0, 10);
+      await enqueueJob(pool, redis, {
+        type: 'backup',
+        idempotencyKey: `backup:${day}`,
         payload: { source: 'scheduler' },
       });
       const pending = await reclaimableJobs(pool);

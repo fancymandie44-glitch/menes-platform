@@ -1,4 +1,4 @@
-const CACHE = "menes-command-shell-v9";
+const CACHE = "menes-command-shell-v12";
 const SHELL = [
   "/",
   "/index.html",

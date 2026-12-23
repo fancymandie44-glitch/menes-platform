@@ -113,6 +113,52 @@
         <ul class="facts" id="jobFacts"></ul>
       </section>
 
+      <section class="card sessions" id="filesPanel">
+        <p class="label">Fichiers et sauvegardes</p>
+        <p class="note" id="backupNote">Sauvegarde locale sur le PC. Pas de copie payante hors site.</p>
+        <form id="fileForm">
+          <label>Nom <input name="name" required /></label>
+          <label>Contenu <input name="content" required /></label>
+          <button type="submit">Enregistrer le fichier</button>
+        </form>
+        <button type="button" id="backupBtn">Sauvegarder maintenant</button>
+        <button type="button" id="drillBtn">Tester la restauration</button>
+        <ul class="facts" id="fileFacts"></ul>
+      </section>
+
+      <section class="card sessions" id="aiPanel">
+        <p class="label">JARVIS</p>
+        <p class="note" id="aiNote">L’application reste en ligne si l’IA est absente. Un plafond bloque le payant.</p>
+        <form id="askForm">
+          <label>Question <input name="prompt" required /></label>
+          <button type="submit">Demander</button>
+        </form>
+        <p class="note" id="askAnswer" hidden></p>
+      </section>
+
+      <section class="card sessions" id="alertPanel">
+        <p class="label">Alertes</p>
+        <ul class="facts" id="alertFacts"></ul>
+      </section>
+
+      <section class="card sessions" id="ledgerPanel">
+        <p class="label">Ledger COMMAND</p>
+        <p class="note" id="ledgerNote">Journal local en cents. Ledger Maison Windows reste inchangé. Si le PC est éteint, COMMAND local s’arrête.</p>
+        <form id="ledgerForm">
+          <label>Date <input name="bookedOn" type="date" required /></label>
+          <label>Libellé <input name="label" required /></label>
+          <label>Cents <input name="cents" inputmode="numeric" required /></label>
+          <button type="submit">Ajouter l’écriture</button>
+        </form>
+        <ul class="facts" id="ledgerFacts"></ul>
+      </section>
+
+      <section class="card sessions" id="shopPanel">
+        <p class="label">Boutique</p>
+        <p class="note" id="shopNote">Lecture seule. mymenes.com reste sur Netlify.</p>
+        <ul class="facts" id="shopFacts"></ul>
+      </section>
+
       <section class="card sessions" id="totpPanel" hidden>
         <p class="label">Double authentification</p>
         <p class="note">Recommandée pour le propriétaire. Ajoutez le secret dans une application TOTP, puis confirmez le code.</p>

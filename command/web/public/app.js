@@ -22,6 +22,15 @@ const sessionLabel = document.getElementById("sessionLabel");
 const sessionFacts = document.getElementById("sessionFacts");
 const jobFacts = document.getElementById("jobFacts");
 const jobsNote = document.getElementById("jobsNote");
+const fileFacts = document.getElementById("fileFacts");
+const backupNote = document.getElementById("backupNote");
+const aiNote = document.getElementById("aiNote");
+const askAnswer = document.getElementById("askAnswer");
+const alertFacts = document.getElementById("alertFacts");
+const ledgerNote = document.getElementById("ledgerNote");
+const ledgerFacts = document.getElementById("ledgerFacts");
+const shopNote = document.getElementById("shopNote");
+const shopFacts = document.getElementById("shopFacts");
 const totpPanel = document.getElementById("totpPanel");
 const totpSetupBtn = document.getElementById("totpSetupBtn");
 const totpSecretNote = document.getElementById("totpSecretNote");
@@ -164,6 +173,11 @@ async function loadDashboard() {
     renderHealth(data.health || {});
     await loadSessions();
     await loadJobs();
+    await loadFiles().catch(() => {});
+    await loadAi().catch(() => {});
+    await loadAlerts().catch(() => {});
+    await loadLedger().catch(() => {});
+    await loadShop();
   } catch (err) {
     if (err.status === 401) {
       showLogin();
@@ -172,6 +186,129 @@ async function loadDashboard() {
     healthNote.textContent = "Impossible de lire le tableau de bord : " + err.message;
   }
 }
+
+async function loadFiles() {
+  const files = await api("/api/files");
+  const backups = await api("/api/backups");
+  const last = (backups.backups || [])[0];
+  backupNote.textContent = last
+    ? `Dernière opération : ${last.kind} · ${last.status} · ${new Date(last.created_at).toLocaleString("fr-CA")}`
+    : "Aucune sauvegarde encore. Les copies restent sur ce PC.";
+  fileFacts.innerHTML = (files.files || [])
+    .slice(0, 8)
+    .map((file) => `<li><span>${file.name}</span><strong>${file.size_bytes} o</strong></li>`)
+    .join("");
+}
+
+async function loadAi() {
+  const data = await api("/api/ai");
+  aiNote.textContent = `${data.status} · plafond ${data.monthlyUsdCap} USD · dépensé ${data.spentUsd || 0} USD. ${data.reason || ""}`;
+}
+
+async function loadAlerts() {
+  const data = await api("/api/alerts");
+  alertFacts.innerHTML = (data.alerts || [])
+    .slice(0, 8)
+    .map((alert) => `<li><span>${alert.level}</span><strong>${alert.message}</strong></li>`)
+    .join("") || `<li><span>aucune</span><strong>pas d’alerte</strong></li>`;
+}
+
+async function loadLedger() {
+  const data = await api("/api/ledger");
+  ledgerNote.textContent = `Total ${data.totalCents} cents. Ledger Maison Windows reste séparé.`;
+  ledgerFacts.innerHTML = (data.entries || [])
+    .slice(0, 8)
+    .map((entry) => `<li><span>${entry.booked_on} · ${entry.label}</span><strong>${entry.cents}</strong></li>`)
+    .join("");
+}
+
+async function loadShop() {
+  try {
+    const data = await api("/api/shop");
+    shopNote.textContent = `${data.productCount} produit(s) lus. ${data.note}`;
+    shopFacts.innerHTML = (data.products || [])
+      .map((product) => `<li><span>${product.name}</span><strong>${product.price}</strong></li>`)
+      .join("");
+  } catch (err) {
+    shopNote.textContent = "Boutique injoignable. COMMAND reste en ligne.";
+    shopFacts.innerHTML = "";
+  }
+}
+
+document.getElementById("fileForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const content = String(form.get("content") || "");
+  try {
+    await api("/api/files", {
+      method: "POST",
+      body: JSON.stringify({ name: form.get("name"), contentBase64: btoa(unescape(encodeURIComponent(content))) }),
+    });
+    event.target.reset();
+    await loadFiles();
+  } catch (err) {
+    backupNote.textContent = err.message;
+  }
+});
+
+document.getElementById("backupBtn").addEventListener("click", async () => {
+  backupNote.textContent = "Sauvegarde en cours…";
+  try {
+    await api("/api/backups", { method: "POST", body: "{}" });
+    await loadFiles();
+  } catch (err) {
+    backupNote.textContent = err.message;
+  }
+});
+
+document.getElementById("drillBtn").addEventListener("click", async () => {
+  backupNote.textContent = "Test de restauration en cours…";
+  try {
+    const result = await api("/api/backups/restore-drill", { method: "POST", body: "{}" });
+    await loadFiles();
+    backupNote.textContent = `Restauration réussie en ${result.elapsedMs} ms.`;
+  } catch (err) {
+    backupNote.textContent = err.message;
+  }
+});
+
+document.getElementById("askForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try {
+    const data = await api("/api/jarvis/ask", {
+      method: "POST",
+      body: JSON.stringify({ prompt: form.get("prompt") }),
+    });
+    askAnswer.hidden = false;
+    askAnswer.textContent = data.answer;
+  } catch (err) {
+    askAnswer.hidden = false;
+    askAnswer.textContent = err.message;
+  }
+  await loadAi();
+  await loadAlerts();
+});
+
+document.getElementById("ledgerForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try {
+    await api("/api/ledger/entries", {
+      method: "POST",
+      body: JSON.stringify({
+        bookedOn: form.get("bookedOn"),
+        label: form.get("label"),
+        cents: Number(form.get("cents")),
+        accountId: "cash",
+      }),
+    });
+    event.target.reset();
+    await loadLedger();
+  } catch (err) {
+    ledgerNote.textContent = err.message;
+  }
+});
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();

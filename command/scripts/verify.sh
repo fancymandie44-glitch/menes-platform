@@ -25,7 +25,7 @@ $CURL "$BASE/manifest.webmanifest" | grep -q "standalone"
 echo "== PWA icons =="
 $CURL -I "$BASE/icons/apple-touch-icon.png" | grep -q "200"
 $CURL -I "$BASE/icons/apple-touch-icon-ipad.png" | grep -q "200"
-$CURL "$BASE/sw.js" | grep -q "menes-command-shell-v9"
+$CURL "$BASE/sw.js" | grep -q "menes-command-shell-v12"
 
 echo "== auth gate =="
 if [ "${BASE#https://}" != "$BASE" ]; then
@@ -41,6 +41,9 @@ $CURL -c /tmp/command-owner.jar -H "Content-Type: application/json" \
 $CURL -b /tmp/command-owner.jar "$BASE/api/dashboard" | grep -q '"application"'
 $CURL -b /tmp/command-owner.jar "$BASE/api/auth/sessions" | grep -q '"sessions"'
 $CURL -b /tmp/command-owner.jar "$BASE/api/jobs" | grep -q '"jobs"'
+$CURL -b /tmp/command-owner.jar "$BASE/api/files" | grep -q '"files"'
+$CURL -b /tmp/command-owner.jar "$BASE/api/ledger" | grep -q '"entries"'
+$CURL -b /tmp/command-owner.jar "$BASE/api/ai" | grep -q '"monthlyUsdCap"'
 
 echo "== local CA for iPad =="
 $CURL "$BASE/local-ca.pem" | grep -q "BEGIN CERTIFICATE"

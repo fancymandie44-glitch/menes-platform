@@ -75,28 +75,46 @@ async function collectHealth({ pool, redis, fileRoot, urls }) {
   const scheduler = await probeUrl(urls.scheduler);
   const monitor = await probeUrl(urls.monitor);
 
+  const jarvisBody = jarvis.body || {};
+  let monthlyUsdCap = Number(process.env.AI_MONTHLY_USD_CAP || 25);
+  try {
+    const capRow = await pool.query('SELECT monthly_usd_cap::float AS cap FROM cost.limits WHERE id = 1');
+    if (capRow.rows[0]) monthlyUsdCap = Number(capRow.rows[0].cap);
+  } catch (_) {
+    // Cap table may be absent during the first boot.
+  }
   const ai = {
-    status: 'unavailable',
-    provider: urls.ollama ? 'ollama' : null,
-    monthlyUsdCap: Number(process.env.AI_MONTHLY_USD_CAP || 25),
-    reason: 'Aucun fournisseur IA n’est configuré sur cet hôte',
+    status: jarvis.status === 'up' ? (jarvisBody.ai || 'unavailable') : (urls.ollama ? (ollama.status === 'up' ? 'ok' : 'down') : 'unavailable'),
+    provider: jarvis.status === 'up' ? (jarvisBody.provider || null) : (urls.ollama ? 'ollama' : null),
+    monthlyUsdCap: jarvisBody.monthlyUsdCap != null ? Number(jarvisBody.monthlyUsdCap) : monthlyUsdCap,
+    reason: jarvisBody.detail || (urls.ollama ? null : 'Aucun fournisseur IA n’est configuré sur cet hôte'),
   };
-  if (urls.ollama) {
-    if (ollama.status === 'up') {
-      ai.status = 'ok';
-      ai.reason = null;
-    } else {
-      ai.status = 'down';
-      ai.reason = ollama.reason || 'Ollama n’a pas répondu';
-    }
+  if (ai.status === 'ok') ai.reason = null;
+
+  let ledgerStatus = 'unavailable';
+  try {
+    await pool.query('SELECT 1 FROM ledger.accounts LIMIT 1');
+    ledgerStatus = 'ok';
+  } catch (_) {
+    ledgerStatus = 'unavailable';
+  }
+  let shopStatus = 'unavailable';
+  try {
+    const shopUrl = process.env.SHOP_STORE_URL || 'https://www.mymenes.com/api/store';
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 1500);
+    const res = await fetch(shopUrl, { signal: ctrl.signal });
+    clearTimeout(timer);
+    shopStatus = res.ok ? 'ok' : 'down';
+  } catch (_) {
+    shopStatus = 'unavailable';
   }
 
-  const jarvisBody = jarvis.body || {};
   const agents = {
     jarvis: jarvis.status === 'up' ? (jarvisBody.status || 'standby') : 'unavailable',
-    ledger: (jarvisBody.agents && jarvisBody.agents.ledger) || 'unavailable',
-    shop: (jarvisBody.agents && jarvisBody.agents.shop) || 'unavailable',
-    ops: (jarvisBody.agents && jarvisBody.agents.ops) || 'unavailable',
+    ledger: ledgerStatus,
+    shop: shopStatus,
+    ops: monitor.status === 'up' ? 'ok' : 'unavailable',
     worker: worker.status === 'up' ? (worker.body && worker.body.status) || 'idle' : 'unavailable',
     scheduler: scheduler.status === 'up' ? (scheduler.body && scheduler.body.status) || 'idle' : 'unavailable',
     monitor: monitor.status === 'up' ? (monitor.body && monitor.body.status) || 'idle' : 'unavailable',
