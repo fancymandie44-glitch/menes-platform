@@ -7,6 +7,7 @@ const agentFacts = document.getElementById("agentFacts");
 const healthNote = document.getElementById("healthNote");
 const loginPanel = document.getElementById("loginPanel");
 const appPanel = document.getElementById("appPanel");
+const phaseBanner = document.getElementById("phaseBanner");
 const loginForm = document.getElementById("loginForm");
 const loginError = document.getElementById("loginError");
 const totpField = document.getElementById("totpField");
@@ -62,6 +63,10 @@ function showLogin() {
   loginPanel.hidden = false;
   appPanel.hidden = true;
   sessionBar.hidden = true;
+  if (phaseBanner) {
+    phaseBanner.textContent =
+      "Mode local, sans VPS. Si le PC est éteint, COMMAND s’arrête. Connectez-vous pour ouvrir le tableau de bord.";
+  }
   if (healthTimer) {
     clearInterval(healthTimer);
     healthTimer = null;
@@ -73,6 +78,10 @@ function showApp(user) {
   loginPanel.hidden = true;
   appPanel.hidden = false;
   sessionBar.hidden = false;
+  if (phaseBanner) {
+    phaseBanner.textContent =
+      "Mode local, sans VPS. Si le PC est éteint, COMMAND s’arrête. Session ouverte sur cet appareil.";
+  }
   sessionLabel.textContent = `${user.username} · ${user.role}`;
   totpPanel.hidden = user.role !== "owner";
   if (!healthTimer) healthTimer = setInterval(loadDashboard, 15000);

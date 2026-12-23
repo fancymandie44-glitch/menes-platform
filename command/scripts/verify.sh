@@ -25,7 +25,7 @@ $CURL "$BASE/manifest.webmanifest" | grep -q "standalone"
 echo "== PWA icons =="
 $CURL -I "$BASE/icons/apple-touch-icon.png" | grep -q "200"
 $CURL -I "$BASE/icons/apple-touch-icon-ipad.png" | grep -q "200"
-$CURL "$BASE/sw.js" | grep -q "menes-command-shell-v5"
+$CURL "$BASE/sw.js" | grep -q "menes-command-shell-v6"
 
 echo "== auth gate =="
 if [ "${BASE#https://}" != "$BASE" ]; then
