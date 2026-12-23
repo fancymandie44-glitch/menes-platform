@@ -31,6 +31,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $Root "secrets") | Out-Null
 New-HexSecret (Join-Path $Root "secrets\pg_password")
 New-HexSecret (Join-Path $Root "secrets\redis_password")
 New-HexSecret (Join-Path $Root "secrets\session_secret")
+New-HexSecret (Join-Path $Root "secrets\owner_password")
 
 if (-not (Test-Path (Join-Path $Root ".env"))) {
   Copy-Item (Join-Path $Root ".env.example") (Join-Path $Root ".env")
@@ -77,6 +78,8 @@ if ($LASTEXITCODE -ne 0) { throw "docker compose a echoue." }
 Write-Host ""
 Write-Host "COMMAND local demarre."
 Write-Host "  PC: http://127.0.0.1:8088/"
+Write-Host "  Login: owner"
+Write-Host "  Mot de passe: command\secrets\owner_password"
 foreach ($ip in $ips) {
   if ($ip -eq "127.0.0.1") { continue }
   if ($ip -like "172.*") { continue }

@@ -4,11 +4,14 @@ Pas de VPS. Pas de facture mensuelle. Le PC Windows lance Docker. L’iPad ouvre
 
 Si le PC est éteint, COMMAND s’arrête.
 
+Connexion : identifiant `owner`. Le mot de passe est généré dans `command/secrets/owner_password` et n’est jamais commité.
+
 ## Démarrer sur Windows
 
 1. Docker Desktop démarré.
 2. Double-cliquer `START-COMMAND.bat`.
 3. Sur le PC : [http://127.0.0.1:8088/](http://127.0.0.1:8088/)
+4. Connexion `owner` avec le mot de passe de `command/secrets/owner_password`.
 
 ## Démarrer en ligne de commande
 

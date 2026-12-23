@@ -25,7 +25,21 @@ $CURL "$BASE/manifest.webmanifest" | grep -q "standalone"
 echo "== PWA icons =="
 $CURL -I "$BASE/icons/apple-touch-icon.png" | grep -q "200"
 $CURL -I "$BASE/icons/apple-touch-icon-ipad.png" | grep -q "200"
-$CURL "$BASE/sw.js" | grep -q "menes-command-shell-v2"
+$CURL "$BASE/sw.js" | grep -q "menes-command-shell-v5"
+
+echo "== auth gate =="
+if [ "${BASE#https://}" != "$BASE" ]; then
+  code="$(curl -sS --cacert "$ROOT/certs/ca.pem" -o /tmp/command-session.json -w "%{http_code}" "$BASE/api/auth/session")"
+else
+  code="$(curl -sS -o /tmp/command-session.json -w "%{http_code}" "$BASE/api/auth/session")"
+fi
+echo "$code" | grep -q "401"
+OWNER_PASS="$(cat "$ROOT/secrets/owner_password")"
+$CURL -c /tmp/command-owner.jar -H "Content-Type: application/json" \
+  -d "{\"username\":\"owner\",\"password\":\"$OWNER_PASS\"}" \
+  "$BASE/api/auth/login" | grep -q '"role":"owner"'
+$CURL -b /tmp/command-owner.jar "$BASE/api/dashboard" | grep -q '"application"'
+$CURL -b /tmp/command-owner.jar "$BASE/api/auth/sessions" | grep -q '"sessions"'
 
 echo "== local CA for iPad =="
 $CURL "$BASE/local-ca.pem" | grep -q "BEGIN CERTIFICATE"

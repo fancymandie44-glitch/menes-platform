@@ -29,12 +29,15 @@
         <h1>MENÈS COMMAND</h1>
       </div>
     </div>
-    <p class="host-note">Mode local : le PC fait tourner COMMAND. L’iPad s’y connecte sur le même Wi-Fi.</p>
+    <div class="session-bar" id="sessionBar" hidden>
+      <p class="host-note" id="sessionLabel"></p>
+      <button type="button" id="logoutBtn">Déconnexion</button>
+    </div>
   </header>
 
   <main>
     <section class="banner" id="phaseBanner">
-      Mode local, sans VPS. Si le PC est éteint, COMMAND s’arrête. Aucune donnée métier n’est exposée ici.
+      Mode local, sans VPS. Si le PC est éteint, COMMAND s’arrête. Connectez-vous pour ouvrir le tableau de bord.
     </section>
 
     <section class="banner install" id="installBanner" hidden>
@@ -43,26 +46,57 @@
       <p><a href="/local-ca.pem">Télécharger le certificat local</a>, puis l’autoriser dans Réglages → Général → Informations → Réglages de confiance des certificats.</p>
     </section>
 
-    <section class="grid" aria-live="polite">
-      <article class="card" id="cardApp">
-        <p class="label">Application</p>
-        <p class="state" id="appState">…</p>
-        <ul class="facts" id="appFacts"></ul>
-      </article>
-      <article class="card" id="cardAi">
-        <p class="label">Fournisseur IA</p>
-        <p class="state" id="aiState">…</p>
-        <ul class="facts" id="aiFacts"></ul>
-      </article>
-      <article class="card" id="cardAgents">
-        <p class="label">Agents</p>
-        <p class="state" id="agentsState">…</p>
-        <ul class="facts" id="agentFacts"></ul>
-      </article>
+    <section class="login card" id="loginPanel">
+      <p class="label">Connexion</p>
+      <h2>Ouvrir COMMAND</h2>
+      <p class="note">Compte initial : <strong>owner</strong>. Le mot de passe est dans <code>command/secrets/owner_password</code>.</p>
+      <form id="loginForm">
+        <label>Identifiant <input name="username" autocomplete="username" value="owner" required /></label>
+        <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required /></label>
+        <label id="totpField" hidden>Code 2FA <input name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></label>
+        <p class="error" id="loginError" hidden></p>
+        <button type="submit">Entrer</button>
+      </form>
     </section>
 
-    <p class="note" id="healthNote">Lecture de /health…</p>
-    <button type="button" id="refreshBtn">Actualiser</button>
+    <div id="appPanel" hidden>
+      <section class="grid" aria-live="polite">
+        <article class="card" id="cardApp">
+          <p class="label">Application</p>
+          <p class="state" id="appState">…</p>
+          <ul class="facts" id="appFacts"></ul>
+        </article>
+        <article class="card" id="cardAi">
+          <p class="label">Fournisseur IA</p>
+          <p class="state" id="aiState">…</p>
+          <ul class="facts" id="aiFacts"></ul>
+        </article>
+        <article class="card" id="cardAgents">
+          <p class="label">Agents</p>
+          <p class="state" id="agentsState">…</p>
+          <ul class="facts" id="agentFacts"></ul>
+        </article>
+      </section>
+
+      <p class="note" id="healthNote">Lecture du tableau de bord…</p>
+      <button type="button" id="refreshBtn">Actualiser</button>
+
+      <section class="card sessions" id="sessionsPanel">
+        <p class="label">Sessions</p>
+        <ul class="facts" id="sessionFacts"></ul>
+      </section>
+
+      <section class="card sessions" id="totpPanel" hidden>
+        <p class="label">Double authentification</p>
+        <p class="note">Recommandée pour le propriétaire. Ajoutez le secret dans une application TOTP, puis confirmez le code.</p>
+        <button type="button" id="totpSetupBtn">Préparer la 2FA</button>
+        <p class="note" id="totpSecretNote" hidden></p>
+        <form id="totpEnableForm" hidden>
+          <label>Code 2FA <input name="code" inputmode="numeric" maxlength="6" required /></label>
+          <button type="submit">Activer</button>
+        </form>
+      </section>
+    </div>
   </main>
 
   <script src="/app.js"></script>

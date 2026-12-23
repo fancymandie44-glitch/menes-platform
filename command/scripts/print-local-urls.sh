@@ -6,6 +6,8 @@ HTTPS_PORT="${COMMAND_HTTPS_PORT:-8443}"
 echo "COMMAND local"
 echo "  PC:    http://127.0.0.1:${HTTP_PORT}/"
 echo "  Santé: http://127.0.0.1:${HTTP_PORT}/health"
+echo "  Login: owner"
+echo "  Mot de passe: command/secrets/owner_password"
 
 collect_ips() {
   hostname -I 2>/dev/null || true

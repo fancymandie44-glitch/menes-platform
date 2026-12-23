@@ -4,7 +4,7 @@
 
 | Port | Service | Auth |
 | --- | --- | --- |
-| 443 / 8443 local | Caddy → PWA / API | session après login (phase 2) |
+| 443 / 8443 local | Caddy → PWA / API | session après login |
 | 80 / 8088 local | HTTP ; en local, accès LAN + téléchargement du CA | — |
 | 22 | SSH, seulement si hôte always-on | clé, IP allowlist si possible |
 

@@ -20,6 +20,7 @@ make_secret() {
 make_secret pg_password
 make_secret redis_password
 make_secret session_secret
+make_secret owner_password
 
 if [ ! -f "$ROOT/.env" ]; then
   cp "$ROOT/.env.example" "$ROOT/.env"

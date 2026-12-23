@@ -5,6 +5,21 @@ const appFacts = document.getElementById("appFacts");
 const aiFacts = document.getElementById("aiFacts");
 const agentFacts = document.getElementById("agentFacts");
 const healthNote = document.getElementById("healthNote");
+const loginPanel = document.getElementById("loginPanel");
+const appPanel = document.getElementById("appPanel");
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+const totpField = document.getElementById("totpField");
+const sessionBar = document.getElementById("sessionBar");
+const sessionLabel = document.getElementById("sessionLabel");
+const sessionFacts = document.getElementById("sessionFacts");
+const totpPanel = document.getElementById("totpPanel");
+const totpSetupBtn = document.getElementById("totpSetupBtn");
+const totpSecretNote = document.getElementById("totpSecretNote");
+const totpEnableForm = document.getElementById("totpEnableForm");
+
+let currentUser = null;
+let healthTimer = null;
 
 function setState(el, value) {
   el.textContent = value || "inconnu";
@@ -25,50 +40,163 @@ function agentsSummary(agents) {
   return "standby";
 }
 
-async function loadHealth() {
-  healthNote.textContent = "Lecture de /health…";
-  try {
-    const res = await fetch("/health", { cache: "no-store" });
-    const data = await res.json();
-    const app = data.application || {};
-    setState(appState, app.status);
-    fill(appFacts, [
-      ["API", app.api || "—"],
-      ["PostgreSQL", app.postgres || "—"],
-      ["Redis", app.redis || "—"],
-      ["Disque", app.disk || "—"],
-      ["Boots", app.runtime ? String(app.runtime.boot_count) : "—"],
-    ]);
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    credentials: "include",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error || "requête refusée");
+    err.status = res.status;
+    err.totpRequired = !!data.totpRequired;
+    throw err;
+  }
+  return data;
+}
 
-    const ai = data.ai || {};
-    setState(aiState, ai.status);
-    fill(aiFacts, [
-      ["Fournisseur", ai.provider || "aucun"],
-      ["Plafond mensuel", ai.monthlyUsdCap != null ? `${ai.monthlyUsdCap} USD` : "—"],
-      ["Détail", ai.reason || "disponible"],
-    ]);
-
-    const agents = data.agents || {};
-    setState(agentsState, agentsSummary(agents));
-    fill(
-      agentFacts,
-      Object.entries(agents).map(([name, status]) => [name, status])
-    );
-
-    healthNote.textContent =
-      (data.note || "") +
-      (data.checkedAt ? ` · ${new Date(data.checkedAt).toLocaleString("fr-CA")}` : "");
-  } catch (err) {
-    setState(appState, "down");
-    setState(aiState, "unavailable");
-    setState(agentsState, "unavailable");
-    healthNote.textContent = "Impossible de joindre /health : " + err.message;
+function showLogin() {
+  currentUser = null;
+  loginPanel.hidden = false;
+  appPanel.hidden = true;
+  sessionBar.hidden = true;
+  if (healthTimer) {
+    clearInterval(healthTimer);
+    healthTimer = null;
   }
 }
 
-document.getElementById("refreshBtn").addEventListener("click", loadHealth);
-loadHealth();
-setInterval(loadHealth, 15000);
+function showApp(user) {
+  currentUser = user;
+  loginPanel.hidden = true;
+  appPanel.hidden = false;
+  sessionBar.hidden = false;
+  sessionLabel.textContent = `${user.username} · ${user.role}`;
+  totpPanel.hidden = user.role !== "owner";
+  if (!healthTimer) healthTimer = setInterval(loadDashboard, 15000);
+}
+
+function renderHealth(data) {
+  const app = data.application || {};
+  setState(appState, app.status);
+  fill(appFacts, [
+    ["API", app.api || "—"],
+    ["PostgreSQL", app.postgres || "—"],
+    ["Redis", app.redis || "—"],
+    ["Disque", app.disk || "—"],
+    ["Boots", app.runtime ? String(app.runtime.boot_count) : "—"],
+  ]);
+
+  const ai = data.ai || {};
+  setState(aiState, ai.status);
+  fill(aiFacts, [
+    ["Fournisseur", ai.provider || "aucun"],
+    ["Plafond mensuel", ai.monthlyUsdCap != null ? `${ai.monthlyUsdCap} USD` : "—"],
+    ["Détail", ai.reason || "disponible"],
+  ]);
+
+  const agents = data.agents || {};
+  setState(agentsState, agentsSummary(agents));
+  fill(
+    agentFacts,
+    Object.entries(agents).map(([name, status]) => [name, status])
+  );
+
+  healthNote.textContent =
+    (data.note || "") +
+    (data.checkedAt ? ` · ${new Date(data.checkedAt).toLocaleString("fr-CA")}` : "");
+}
+
+async function loadSessions() {
+  const data = await api("/api/auth/sessions");
+  sessionFacts.innerHTML = (data.sessions || [])
+    .filter((session) => !session.revoked)
+    .map((session) => {
+      const label = `${session.current ? "cet appareil" : session.ip || "session"} · ${session.revoked ? "révoquée" : "active"}`;
+      const action = session.revoked
+        ? ""
+        : ` <button type="button" data-revoke="${session.id}">Révoquer</button>`;
+      return `<li><span>${label}</span><strong>${new Date(session.lastSeenAt).toLocaleString("fr-CA")}${action}</strong></li>`;
+    })
+    .join("");
+}
+
+async function loadDashboard() {
+  healthNote.textContent = "Lecture du tableau de bord…";
+  try {
+    const data = await api("/api/dashboard");
+    showApp(data.user);
+    renderHealth(data.health || {});
+    await loadSessions();
+  } catch (err) {
+    if (err.status === 401) {
+      showLogin();
+      return;
+    }
+    healthNote.textContent = "Impossible de lire le tableau de bord : " + err.message;
+  }
+}
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  loginError.hidden = true;
+  const form = new FormData(loginForm);
+  try {
+    const data = await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        username: form.get("username"),
+        password: form.get("password"),
+        totp: form.get("totp"),
+      }),
+    });
+    loginForm.password.value = "";
+    showApp(data.user);
+    await loadDashboard();
+  } catch (err) {
+    if (err.totpRequired) totpField.hidden = false;
+    loginError.hidden = false;
+    loginError.textContent = err.message;
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await api("/api/auth/logout", { method: "POST", body: "{}" }).catch(() => {});
+  showLogin();
+});
+
+document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+
+sessionFacts.addEventListener("click", async (event) => {
+  const id = event.target && event.target.getAttribute("data-revoke");
+  if (!id) return;
+  await api(`/api/auth/sessions/${id}/revoke`, { method: "POST", body: "{}" });
+  if (currentUser && currentUser.sessionId === id) {
+    showLogin();
+    return;
+  }
+  await loadSessions();
+});
+
+totpSetupBtn.addEventListener("click", async () => {
+  const data = await api("/api/auth/totp/setup", { method: "POST", body: "{}" });
+  totpSecretNote.hidden = false;
+  totpSecretNote.textContent = `Secret : ${data.secret} · ${data.otpauth}`;
+  totpEnableForm.hidden = false;
+});
+
+totpEnableForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(totpEnableForm);
+  await api("/api/auth/totp/enable", {
+    method: "POST",
+    body: JSON.stringify({ code: form.get("code") }),
+  });
+  totpSecretNote.textContent = "Double authentification activée.";
+  totpEnableForm.hidden = true;
+});
 
 const standalone =
   window.navigator.standalone === true ||
@@ -84,3 +212,10 @@ if (installBanner && isiOS && !standalone) {
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
+
+api("/api/auth/session")
+  .then((data) => {
+    showApp(data.user);
+    return loadDashboard();
+  })
+  .catch(() => showLogin());

@@ -1,4 +1,4 @@
-# MENÈS COMMAND — Phase 1 runtime.
+# MENÈS COMMAND — local runtime. Phase 2 adds authenticated sessions.
 # Persistent state uses named volumes. Postgres and Redis publish no host ports.
 # Production: docker compose up -d
 # Local:     docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
@@ -28,6 +28,8 @@ secrets:
     file: ./secrets/redis_password
   session_secret:
     file: ./secrets/session_secret
+  owner_password:
+    file: ./secrets/owner_password
 
 services:
   caddy:
@@ -65,7 +67,7 @@ services:
       context: ./api
     restart: unless-stopped
     networks: [edge, internal, ai]
-    secrets: [pg_password, redis_password, session_secret]
+    secrets: [pg_password, redis_password, session_secret, owner_password]
     environment:
       PORT: "8080"
       PGHOST: postgres
@@ -77,6 +79,8 @@ services:
       REDIS_PORT: "6379"
       REDIS_PASSWORD_FILE: /run/secrets/redis_password
       SESSION_SECRET_FILE: /run/secrets/session_secret
+      OWNER_USERNAME: ${OWNER_USERNAME:-owner}
+      OWNER_PASSWORD_FILE: /run/secrets/owner_password
       FILE_ROOT: /data/files
       MIGRATIONS_DIR: /app/migrations
       JARVIS_URL: ${JARVIS_URL:-http://jarvis:8083}

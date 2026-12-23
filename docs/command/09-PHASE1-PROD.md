@@ -1,4 +1,4 @@
-# Phase 1 — mode local choisi
+# Phase 1–2 — mode local choisi
 
 Le propriétaire ne veut pas payer de VPS. COMMAND tourne **en local** sur le PC. L’iPad utilise la PWA sur le même Wi-Fi.
 
