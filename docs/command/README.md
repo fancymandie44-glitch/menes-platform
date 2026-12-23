@@ -18,7 +18,8 @@ Le PC personnel fait tourner COMMAND en mode local. Un serveur always-on pourra 
 
 Ensuite : [08-PHASES.md](08-PHASES.md) — implémentation contrôlée, sans tout brancher d’un coup.  
 Fondation centrale : [10-CORE-FOUNDATION.md](10-CORE-FOUNDATION.md).  
-AI Workforce : [11-AI-WORKFORCE.md](11-AI-WORKFORCE.md).
+AI Workforce : [11-AI-WORKFORCE.md](11-AI-WORKFORCE.md).  
+Starter V1 : [12-V1-STARTER.md](12-V1-STARTER.md).
 
 ## Décision d’architecture (résumé)
 

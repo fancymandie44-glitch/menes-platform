@@ -192,6 +192,11 @@ async function loadCenter() {
   document.getElementById("businessLinks").innerHTML = (data.businesses || [])
     .map((biz) => `<a href="${biz.url}" target="_blank" rel="noopener">${biz.name}</a>`)
     .join("");
+  document.getElementById("centerMetrics").innerHTML = [
+    ["Agents", String(data.agentCount || (data.agents || []).length)],
+    ["Tâches", String(data.taskCount || 0)],
+    ["Unités", "02"],
+  ].map(([label, value]) => `<article class="card"><p class="label">${label}</p><strong>${value}</strong></article>`).join("");
   fill(document.getElementById("centerFacts"), [
     ["Application", data.health && data.health.application ? data.health.application.status : "—"],
     ["IA", data.health && data.health.ai ? data.health.ai.status : "—"],
@@ -242,6 +247,46 @@ async function loadActivity() {
     .join("") || emptyFact("Aucun journal agent");
 }
 
+async function loadRecords() {
+  const data = await api("/api/agents");
+  document.getElementById("recentTasks").innerHTML = (data.tasks || []).slice(0, 6).map((task) =>
+    `<li><span>${task.title || task.type} · ${task.business_unit || "shared"}</span><strong>${task.status}</strong></li>`
+  ).join("") || emptyFact("Aucune tâche");
+}
+
+async function loadIntelligence() {
+  const data = await api("/api/workforce");
+  document.getElementById("intelligenceReports").innerHTML = (data.reports || []).slice(0, 8).map((item) =>
+    `<article class="approval-card"><p class="label">${item.agent_id}</p><p>${item.title}</p><p class="note">${(item.body && item.body.summary) || ""}</p></article>`
+  ).join("") || `<p class="note">Aucun rapport enregistré.</p>`;
+}
+
+async function loadFinance() {
+  const data = await api("/api/ledger");
+  document.getElementById("financeFacts").innerHTML = (data.entries || []).slice(0, 8).map((entry) =>
+    `<li><span>${entry.booked_on} · ${entry.label}</span><strong>${entry.cents} ¢</strong></li>`
+  ).join("") || emptyFact("Aucune écriture COMMAND");
+}
+
+async function loadCalendar() {
+  const data = await api("/api/calendar");
+  document.getElementById("calendarNote").textContent = data.note;
+  document.getElementById("calendarFacts").innerHTML = (data.items || []).map((item) =>
+    `<li><span>${item.title}</span><strong>${item.cadence}</strong></li>`
+  ).join("");
+}
+
+async function loadSettings() {
+  const data = await api("/api/settings");
+  fill(document.getElementById("settingsFacts"), [
+    ["Compte", `${data.user.username} · ${data.user.role}`],
+    ["Application", data.application && data.application.status],
+    ["IA", data.ai && data.ai.status],
+    ["Hôte", data.host],
+    ["Secrets exposés", data.secretsExposed ? "oui" : "non"],
+  ]);
+}
+
 async function loadWorkforce() {
   const data = await api("/api/workforce");
   const metrics = Object.fromEntries((data.metrics || []).map((row) => [row.agent_id, row]));
@@ -287,6 +332,11 @@ async function loadDashboard() {
     await loadApprovals().catch(() => {});
     await loadActivity().catch(() => {});
     await loadWorkforce().catch(() => {});
+    await loadRecords().catch(() => {});
+    await loadIntelligence().catch(() => {});
+    await loadFinance().catch(() => {});
+    await loadCalendar().catch(() => {});
+    await loadSettings().catch(() => {});
   } catch (err) {
     if (err.status === 401) {
       showLogin();
@@ -504,6 +554,55 @@ document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
 document.getElementById("mainNav").addEventListener("click", (event) => {
   const view = event.target && event.target.getAttribute("data-view");
   if (view) showView(view);
+});
+
+document.getElementById("briefForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  await api("/api/agent-tasks", {
+    method: "POST",
+    body: JSON.stringify({
+      agentId: form.get("agentId"),
+      title: form.get("title"),
+      description: form.get("description"),
+      businessUnit: form.get("businessUnit"),
+      idempotencyKey: `ui-brief-${Date.now()}`,
+    }),
+  });
+  event.target.reset();
+  await loadRecords();
+});
+
+document.getElementById("agentForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  await api("/api/agents", {
+    method: "POST",
+    body: JSON.stringify({
+      slug: form.get("slug"),
+      name: form.get("name"),
+      businessUnit: form.get("businessUnit"),
+      description: form.get("description"),
+    }),
+  });
+  event.target.reset();
+  await loadAgentFoundation();
+});
+
+document.getElementById("approvalForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  await api("/api/approvals", {
+    method: "POST",
+    body: JSON.stringify({
+      actionType: form.get("actionType"),
+      businessUnit: form.get("businessUnit"),
+      summary: form.get("summary"),
+      payload: { source: "dashboard" },
+    }),
+  });
+  event.target.reset();
+  await loadApprovals();
 });
 
 document.getElementById("workforceView").addEventListener("click", async (event) => {

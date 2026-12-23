@@ -442,12 +442,81 @@ function cookieFrom(res) {
     assert.ok(body.metrics.length >= 1);
   });
 
+  await test('V1 records: register agent, titled brief, and standalone approval', async () => {
+    const slug = `brief-agent-${Date.now()}`;
+    const registered = await request('/api/agents', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({
+        slug,
+        name: 'Brief Agent',
+        businessUnit: 'clothing',
+        description: 'TEST registered agent',
+      }),
+    });
+    assert.equal(registered.res.status, 200);
+    assert.equal(registered.body.agent.id, slug);
+
+    const key = `test-brief-${Date.now()}`;
+    const created = await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({
+        agentId: slug,
+        title: 'TEST brief clothing',
+        description: 'No invented result',
+        businessUnit: 'clothing',
+        idempotencyKey: key,
+      }),
+    });
+    assert.equal(created.res.status, 200);
+    assert.equal(created.body.task.title, 'TEST brief clothing');
+    assert.equal(created.body.task.business_unit, 'clothing');
+    const task = await waitForTask(key, ['done', 'failed']);
+    assert.equal(task.status, 'done', task && task.last_error);
+    assert.equal(task.result.executedAnalysis, false);
+    assert.equal(task.result.externalAction, false);
+
+    const approval = await request('/api/approvals', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({
+        actionType: 'external_message',
+        businessUnit: 'jewelry',
+        summary: 'TEST standalone approval',
+        payload: { detail: 'TEST exact standalone detail' },
+      }),
+    });
+    assert.equal(approval.res.status, 200);
+    assert.equal(approval.body.approval.status, 'pending');
+    assert.equal(approval.body.approval.business_unit, 'jewelry');
+    assert.equal(approval.body.approval.details.detail, 'TEST exact standalone detail');
+    const decided = await request(`/api/approvals/${approval.body.approval.id}/reject`, {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({ note: 'TEST reject standalone' }),
+    });
+    assert.equal(decided.body.approval.status, 'rejected');
+  });
+
+  await test('settings and calendar expose real status without secrets', async () => {
+    const settings = await request('/api/settings', { headers: auth() });
+    assert.equal(settings.res.status, 200);
+    assert.equal(settings.body.secretsExposed, false);
+    assert.equal(settings.body.user.username, 'mucci514');
+    const calendar = await request('/api/calendar', { headers: auth() });
+    assert.equal(calendar.res.status, 200);
+    assert.ok(calendar.body.items.some((item) => item.id === 'jarvis-daily'));
+  });
+
   await test('responsive shell includes viewport, navigation, and mobile CSS', async () => {
     const html = await request('/');
     const css = await request('/app.css');
     assert.ok(html.text.includes('width=device-width'));
     assert.ok(html.text.includes('id="mainNav"'));
     assert.ok(html.text.includes('data-view="workforce"'));
+    assert.ok(html.text.includes('data-view="settings"'));
+    assert.ok(html.text.includes('data-view="unavailable"'));
     assert.ok(html.text.includes('MENÈS Clothing') || html.text.includes('businessLinks'));
     assert.ok(css.text.includes('@media (max-width: 900px)'));
   });

@@ -83,10 +83,15 @@
     <div id="appPanel" hidden>
       <nav class="main-nav" id="mainNav" aria-label="Navigation COMMAND">
         <button type="button" data-view="center" class="active">Centre</button>
+        <button type="button" data-view="workforce">Workforce</button>
+        <button type="button" data-view="intelligence">Intelligence</button>
+        <button type="button" data-view="finance">Finance</button>
+        <button type="button" data-view="calendar">Calendrier</button>
+        <button type="button" data-view="approvals">Approbations</button>
+        <button type="button" data-view="unavailable">Marketing</button>
+        <button type="button" data-view="settings">Réglages</button>
         <button type="button" data-view="status">Statut</button>
         <button type="button" data-view="agents">Agents</button>
-        <button type="button" data-view="workforce">Workforce</button>
-        <button type="button" data-view="approvals">Approbations</button>
         <button type="button" data-view="activity">Activité</button>
         <button type="button" data-view="modules">Modules</button>
       </nav>
@@ -97,6 +102,24 @@
           <p class="note" id="centerNote">Vue centrale. Aucune donnée métier n’est inventée.</p>
           <div class="quick-links" id="businessLinks"></div>
           <ul class="facts" id="centerFacts"></ul>
+        </section>
+        <div class="metric-grid" id="centerMetrics"></div>
+        <section class="card sessions">
+          <p class="label">Créer une tâche</p>
+          <form id="briefForm">
+            <label>Titre <input name="title" required /></label>
+            <label>Agent <input name="agentId" value="jarvis" required /></label>
+            <label>Unité
+              <select name="businessUnit">
+                <option value="shared">shared</option>
+                <option value="clothing">clothing</option>
+                <option value="jewelry">jewelry</option>
+              </select>
+            </label>
+            <label>Description <input name="description" /></label>
+            <button type="submit">Enregistrer la tâche</button>
+          </form>
+          <ul class="facts" id="recentTasks"></ul>
         </section>
         <section class="card sessions">
           <p class="label">Approbations en attente</p>
@@ -115,6 +138,23 @@
       </section>
 
       <section class="view" data-view="agents" id="agentsView" hidden>
+        <section class="card sessions">
+          <p class="label">Enregistrer un agent</p>
+          <p class="note">Un agent ajouté ici est enregistré. Il ne devient pas autonome tant qu’aucun exécuteur n’est défini.</p>
+          <form id="agentForm">
+            <label>Slug <input name="slug" required /></label>
+            <label>Nom <input name="name" required /></label>
+            <label>Unité
+              <select name="businessUnit">
+                <option value="shared">shared</option>
+                <option value="clothing">clothing</option>
+                <option value="jewelry">jewelry</option>
+              </select>
+            </label>
+            <label>Description <input name="description" /></label>
+            <button type="submit">Enregistrer l’agent</button>
+          </form>
+        </section>
         <section class="card sessions">
           <p class="label">Agents enregistrés</p>
           <p class="note">Fondation seulement. Les agents spécialisés ne sont pas encore construits.</p>
@@ -179,6 +219,18 @@
         <section class="card sessions">
           <p class="label">Centre d’approbation</p>
           <p class="note">Le détail exact de l’action est affiché avant décision. Aucun paiement, aucune pub, aucun message externe n’est branché.</p>
+          <form id="approvalForm">
+            <label>Type <input name="actionType" value="external_message" required /></label>
+            <label>Unité
+              <select name="businessUnit">
+                <option value="shared">shared</option>
+                <option value="clothing">clothing</option>
+                <option value="jewelry">jewelry</option>
+              </select>
+            </label>
+            <label>Résumé <input name="summary" required minlength="5" /></label>
+            <button type="submit">Créer la demande</button>
+          </form>
           <form id="sensitiveForm">
             <label>Type
               <select name="type">
@@ -202,6 +254,44 @@
         <section class="card sessions">
           <p class="label">Journal agents</p>
           <ul class="facts" id="agentLogFacts"></ul>
+        </section>
+      </section>
+
+      <section class="view" data-view="intelligence" id="intelligenceView" hidden>
+        <section class="card sessions">
+          <p class="label">Business Intelligence</p>
+          <p class="note">Uniquement les rapports déjà produits par les agents. Aucun chiffre n’est inventé.</p>
+          <div id="intelligenceReports"></div>
+        </section>
+      </section>
+
+      <section class="view" data-view="finance" id="financeView" hidden>
+        <section class="card sessions">
+          <p class="label">Financial Intelligence</p>
+          <p class="note">Journal COMMAND seulement. Compta+ et Ledger Maison ne sont pas dupliqués. Aucune transaction n’est exécutée ici.</p>
+          <ul class="facts" id="financeFacts"></ul>
+        </section>
+      </section>
+
+      <section class="view" data-view="calendar" id="calendarView" hidden>
+        <section class="card sessions">
+          <p class="label">Calendrier</p>
+          <p class="note" id="calendarNote">Engagements réels du scheduler.</p>
+          <ul class="facts" id="calendarFacts"></ul>
+        </section>
+      </section>
+
+      <section class="view" data-view="unavailable" id="unavailableView" hidden>
+        <section class="card sessions">
+          <p class="label">Marketing et publicité</p>
+          <p class="note">Non branché. Aucune campagne, aucune publication et aucune dépense publicitaire ne sont simulées.</p>
+        </section>
+      </section>
+
+      <section class="view" data-view="settings" id="settingsView" hidden>
+        <section class="card sessions">
+          <p class="label">Réglages</p>
+          <ul class="facts" id="settingsFacts"></ul>
         </section>
       </section>
 

@@ -151,6 +151,19 @@ async function processAgentTask(task) {
     });
     return;
   }
+  if (task.type === 'brief') {
+    await finishAgentTask(task, {
+      ok: true,
+      type: 'brief',
+      title: task.title || null,
+      description: task.description || '',
+      businessUnit: task.business_unit || 'shared',
+      externalAction: false,
+      executedAnalysis: false,
+      reason: 'Brief enregistré. Aucune analyse inventée et aucune action externe.',
+    });
+    return;
+  }
   if (task.type === 'echo' || task.type === 'record_note') {
     await finishAgentTask(task, {
       ok: true,
