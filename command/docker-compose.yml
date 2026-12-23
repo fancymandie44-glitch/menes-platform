@@ -1,0 +1,220 @@
+# MENÈS COMMAND — Phase 1 runtime.
+# Persistent state uses named volumes. Postgres and Redis publish no host ports.
+# Production: docker compose up -d
+# Local:     docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+
+name: menes-command
+
+networks:
+  edge:
+  internal:
+    internal: true
+  ai:
+    internal: true
+
+volumes:
+  pg-data:
+  redis-data:
+  file-data:
+  caddy-data:
+  caddy-config:
+  ollama-models:
+  monitor-data:
+
+secrets:
+  pg_password:
+    file: ./secrets/pg_password
+  redis_password:
+    file: ./secrets/redis_password
+  session_secret:
+    file: ./secrets/session_secret
+
+services:
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      COMMAND_DOMAIN: ${COMMAND_DOMAIN:-command.localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+    depends_on:
+      web:
+        condition: service_started
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+    restart: unless-stopped
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./api
+    restart: unless-stopped
+    networks: [edge, internal, ai]
+    secrets: [pg_password, redis_password, session_secret]
+    environment:
+      PORT: "8080"
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: command
+      PGDATABASE: command
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      SESSION_SECRET_FILE: /run/secrets/session_secret
+      FILE_ROOT: /data/files
+      MIGRATIONS_DIR: /app/migrations
+      JARVIS_URL: ${JARVIS_URL:-http://jarvis:8083}
+      WORKER_URL: ${WORKER_URL:-http://worker:8081}
+      SCHEDULER_URL: ${SCHEDULER_URL:-http://scheduler:8082}
+      MONITOR_URL: ${MONITOR_URL:-http://monitor:9090}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      AI_MONTHLY_USD_CAP: ${AI_MONTHLY_USD_CAP:-25}
+    volumes:
+      - file-data:/data/files
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    networks: [internal]
+    secrets: [pg_password]
+    environment:
+      POSTGRES_USER: command
+      POSTGRES_DB: command
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U command -d command"]
+      interval: 8s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks: [internal]
+    secrets: [redis_password]
+    volumes:
+      - redis-data:/data
+    command:
+      - /bin/sh
+      - -c
+      - redis-server --appendonly yes --requirepass "$$(cat /run/secrets/redis_password)"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$(cat /run/secrets/redis_password)\" ping | grep -q PONG"]
+      interval: 8s
+      timeout: 4s
+      retries: 8
+
+  worker:
+    build:
+      context: ./stub
+    restart: unless-stopped
+    environment:
+      ROLE: worker
+      PORT: "8081"
+    networks: [internal, ai]
+    volumes:
+      - file-data:/data/files
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8081/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  scheduler:
+    build:
+      context: ./stub
+    restart: unless-stopped
+    environment:
+      ROLE: scheduler
+      PORT: "8082"
+    networks: [internal]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8082/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  jarvis:
+    build:
+      context: ./stub
+    restart: unless-stopped
+    environment:
+      ROLE: jarvis
+      PORT: "8083"
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      AI_MONTHLY_USD_CAP: ${AI_MONTHLY_USD_CAP:-25}
+    networks: [internal, ai]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8083/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama", "gpu"]
+    restart: unless-stopped
+    networks: [ai]
+    volumes:
+      - ollama-models:/root/.ollama
+
+  monitor:
+    build:
+      context: ./stub
+    restart: unless-stopped
+    environment:
+      ROLE: monitor
+      PORT: "9090"
+    networks: [internal, edge]
+    volumes:
+      - monitor-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9090/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5

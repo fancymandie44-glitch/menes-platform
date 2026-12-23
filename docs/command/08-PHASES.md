@@ -14,4 +14,4 @@ Ne pas tout construire d’un coup. Chaque phase a un critère de sortie. Aucune
 | **7 — Ledger hors PC** | Migrer Ledger vers Postgres COMMAND | PC éteint, Ledger toujours joignable |
 | **8 — Option boutique** | Adaptateur lecture Netlify, migration plus tard | Boutique inchangée tant que non décidé |
 
-Phase 0 est **cette** livraison. La phase 1 commence seulement après validation du design et du budget (config A ~25–55 $/mois hors taxes).
+Phase 0 est livrée. Phase 1 tourne **en local** depuis `command/` (Docker, Postgres volume, Caddy, `/health`, PWA). Aucun VPS n’est loué tant que le propriétaire n’a pas validé le budget (config A ~25–55 $/mois hors taxes). Le critère « PC éteint n’affecte rien » exige encore cet hôte always-on.

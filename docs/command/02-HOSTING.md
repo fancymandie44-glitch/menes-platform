@@ -49,4 +49,4 @@ SSH par clé, utilisateur non-root, `ufw`/`nftables`. Pas de mot de passe root. 
 
 ## Développement local
 
-`docker compose -f docs/command/design/docker-compose.yml --profile dev up` plus tard. Aujourd’hui ce fichier est un **design**, pas un runtime livré.
+Runtime local : `command/docker-compose.yml` + `command/docker-compose.dev.yml`. Voir [`../../command/README.md`](../../command/README.md). Le fichier `docs/command/design/docker-compose.yml` reste le contrat de conception.

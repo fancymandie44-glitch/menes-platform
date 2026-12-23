@@ -1,6 +1,6 @@
 # MENÈS COMMAND — architecture portable, cloud-first
 
-**Phase actuelle : conception.** Rien de cette pile n’est encore déployé en production. La boutique publique (`mymenes.com`) reste sur Netlify. Ledger Maison reste aujourd’hui un outil **local Windows**. COMMAND n’existe pas encore dans ce dépôt.
+**Phase actuelle : 1 — runtime local.** Compose, Postgres, Caddy et PWA se lancent depuis [`command/`](../../command/README.md). Rien n’est encore déployé sur un VPS de production. La boutique publique (`mymenes.com`) reste sur Netlify. Ledger Maison reste aujourd’hui un outil **local Windows**. JARVIS n’orchestre pas encore de modèles.
 
 L’ordinateur personnel du propriétaire est un **client** et, en option, une machine de développement. Il n’est **jamais** le serveur de production.
 
@@ -35,6 +35,8 @@ Hôte always-on (VPS, dédié, ou plus tard matériel propriétaire)
 ```
 
 Fournisseurs (Netlify, Backblaze, Hetzner, DigitalOcean, OpenAI, …) restent derrière des **adaptateurs**. On peut les remplacer sans réécrire COMMAND.
+
+Runtime phase 1 : [`command/README.md`](../../command/README.md).
 
 ## Ce qui ne change pas dans cette phase
 
