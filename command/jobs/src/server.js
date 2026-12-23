@@ -61,6 +61,107 @@ async function waitForSchema() {
   throw new Error('jobs schema unavailable');
 }
 
+async function emergencyStopped() {
+  try {
+    const result = await pool.query('SELECT emergency_stop FROM ops.control WHERE id = 1');
+    return !!(result.rows[0] && result.rows[0].emergency_stop);
+  } catch (_) {
+    return false;
+  }
+}
+
+async function claimAgentTask() {
+  const claimed = await pool.query(
+    `UPDATE agents.tasks
+        SET status = 'running',
+            locked_by = $1,
+            locked_at = now(),
+            attempts = attempts + 1,
+            updated_at = now()
+      WHERE id = (
+        SELECT id FROM agents.tasks
+         WHERE status = 'queued'
+            OR (status = 'running' AND locked_at < now() - interval '15 seconds')
+         ORDER BY created_at
+         LIMIT 1
+         FOR UPDATE SKIP LOCKED
+      )
+      RETURNING *`,
+    [workerId]
+  );
+  return claimed.rows[0] || null;
+}
+
+async function finishAgentTask(task, result) {
+  await pool.query(
+    `UPDATE agents.tasks
+        SET status = 'done', result = $2::jsonb, finished_at = now(), updated_at = now(), last_error = NULL
+      WHERE id = $1`,
+    [task.id, JSON.stringify(result)]
+  );
+  await pool.query(
+    `INSERT INTO agents.action_log (agent_id, task_id, action, result, detail)
+     VALUES ($1, $2, 'task.done', 'ok', $3::jsonb)`,
+    [task.agent_id, task.id, JSON.stringify(result)]
+  );
+}
+
+async function failAgentTask(task, message) {
+  const retry = task.attempts < task.max_attempts;
+  await pool.query(
+    `UPDATE agents.tasks
+        SET status = $2,
+            last_error = $3,
+            locked_by = NULL,
+            locked_at = NULL,
+            updated_at = now(),
+            finished_at = CASE WHEN $2 = 'failed' THEN now() ELSE NULL END
+      WHERE id = $1`,
+    [task.id, retry ? 'queued' : 'failed', String(message || 'task error').slice(0, 500)]
+  );
+  await pool.query(
+    `INSERT INTO agents.action_log (agent_id, task_id, action, result, detail)
+     VALUES ($1, $2, 'task.error', $3, $4::jsonb)`,
+    [task.agent_id, task.id, retry ? 'retry' : 'failed', JSON.stringify({ message })]
+  );
+}
+
+async function processAgentTask(task) {
+  const payload = task.payload || {};
+  if (task.type === 'echo' || task.type === 'record_note') {
+    await finishAgentTask(task, {
+      ok: true,
+      type: task.type,
+      note: payload.note || null,
+      externalAction: false,
+    });
+    return;
+  }
+  if (task.approval_id) {
+    await finishAgentTask(task, {
+      ok: true,
+      approved: true,
+      externalAction: false,
+      reason: 'Approbation enregistrée. Aucune intégration externe n’est branchée, donc rien n’a été envoyé.',
+    });
+    return;
+  }
+  throw new Error(`unknown agent task type ${task.type}`);
+}
+
+async function runAgentTasks() {
+  if (await emergencyStopped()) return;
+  for (let i = 0; i < 5; i += 1) {
+    const task = await claimAgentTask();
+    if (!task) return;
+    try {
+      await processAgentTask(task);
+    } catch (err) {
+      await failAgentTask(task, err.message);
+    }
+  }
+}
+
 async function processJob(job) {
   const payload = job.payload || {};
   if (payload.sleepMs) await sleep(Number(payload.sleepMs) || 0);
@@ -116,6 +217,12 @@ async function workerLoop() {
   process.stdout.write(`worker ${workerId} ready\n`);
   for (;;) {
     try {
+      if (await emergencyStopped()) {
+        state.status = 'stopped';
+        await sleep(1000);
+        continue;
+      }
+      await runAgentTasks();
       const popped = await redis(['BRPOP', QUEUE, '2'], 5000);
       if (popped && popped[1]) {
         await runClaimed(popped[1]);

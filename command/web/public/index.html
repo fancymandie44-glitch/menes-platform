@@ -81,6 +81,104 @@
     </section>
 
     <div id="appPanel" hidden>
+      <nav class="main-nav" id="mainNav" aria-label="Navigation COMMAND">
+        <button type="button" data-view="center" class="active">Centre</button>
+        <button type="button" data-view="status">Statut</button>
+        <button type="button" data-view="agents">Agents</button>
+        <button type="button" data-view="approvals">Approbations</button>
+        <button type="button" data-view="activity">Activité</button>
+        <button type="button" data-view="modules">Modules</button>
+      </nav>
+
+      <section class="view" data-view="center" id="centerView">
+        <section class="card sessions" id="commandCenterPanel">
+          <p class="label">Command Center</p>
+          <p class="note" id="centerNote">Vue centrale. Aucune donnée métier n’est inventée.</p>
+          <div class="quick-links" id="businessLinks"></div>
+          <ul class="facts" id="centerFacts"></ul>
+        </section>
+        <section class="card sessions">
+          <p class="label">Approbations en attente</p>
+          <ul class="facts" id="centerApprovals"></ul>
+        </section>
+        <section class="card sessions">
+          <p class="label">Notifications</p>
+          <ul class="facts" id="centerNotifications"></ul>
+        </section>
+        <section class="card sessions">
+          <p class="label">Arrêt d’urgence</p>
+          <p class="note" id="stopNote">Suspend les tâches et bloque les nouvelles actions sensibles.</p>
+          <button type="button" id="stopBtn">Arrêt d’urgence</button>
+          <button type="button" id="resumeBtn">Reprendre</button>
+        </section>
+      </section>
+
+      <section class="view" data-view="agents" id="agentsView" hidden>
+        <section class="card sessions">
+          <p class="label">Agents enregistrés</p>
+          <p class="note">Fondation seulement. Les agents spécialisés ne sont pas encore construits.</p>
+          <ul class="facts" id="agentRegistry"></ul>
+        </section>
+        <section class="card sessions">
+          <p class="label">Tâches agents</p>
+          <form id="taskForm">
+            <label>Agent <input name="agentId" value="jarvis" required /></label>
+            <label>Type <input name="type" value="echo" required /></label>
+            <label>Note <input name="note" /></label>
+            <button type="submit">Assigner la tâche</button>
+          </form>
+          <ul class="facts" id="agentTasks"></ul>
+        </section>
+        <section class="card sessions">
+          <p class="label">Mémoire et conversations</p>
+          <p class="note" id="memoryNote">Mémoire séparée : shared, clothing, jewelry. Vide tant que rien n’est enregistré.</p>
+          <form id="memoryForm">
+            <label>Contexte
+              <select name="businessContext">
+                <option value="shared">shared</option>
+                <option value="clothing">clothing</option>
+                <option value="jewelry">jewelry</option>
+              </select>
+            </label>
+            <label>Clé <input name="key" required /></label>
+            <label>Contenu <input name="content" required /></label>
+            <button type="submit">Enregistrer la mémoire</button>
+          </form>
+          <ul class="facts" id="memoryFacts"></ul>
+        </section>
+      </section>
+
+      <section class="view" data-view="approvals" id="approvalsView" hidden>
+        <section class="card sessions">
+          <p class="label">Centre d’approbation</p>
+          <p class="note">Le détail exact de l’action est affiché avant décision. Aucun paiement, aucune pub, aucun message externe n’est branché.</p>
+          <form id="sensitiveForm">
+            <label>Type
+              <select name="type">
+                <option value="external_message">external_message</option>
+                <option value="advertising_publish">advertising_publish</option>
+                <option value="financial_transaction">financial_transaction</option>
+              </select>
+            </label>
+            <label>Détail exact <input name="detail" required /></label>
+            <button type="submit">Demander l’approbation</button>
+          </form>
+          <div id="approvalCards"></div>
+        </section>
+      </section>
+
+      <section class="view" data-view="activity" id="activityView" hidden>
+        <section class="card sessions">
+          <p class="label">Activité récente</p>
+          <ul class="facts" id="activityFacts"></ul>
+        </section>
+        <section class="card sessions">
+          <p class="label">Journal agents</p>
+          <ul class="facts" id="agentLogFacts"></ul>
+        </section>
+      </section>
+
+      <div class="view" data-view="status" id="statusView" hidden>
       <section class="grid" aria-live="polite">
         <article class="card" id="cardApp">
           <p class="label">Application</p>
@@ -107,6 +205,9 @@
         <ul class="facts" id="sessionFacts"></ul>
       </section>
 
+      </div>
+
+      <div class="view" data-view="modules" id="modulesView" hidden>
       <section class="card sessions" id="jobsPanel">
         <p class="label">Jobs</p>
         <p class="note" id="jobsNote">Les tâches reprennent sans doublon si le worker redémarre.</p>
@@ -158,6 +259,8 @@
         <p class="note" id="shopNote">Lecture seule. mymenes.com reste sur Netlify.</p>
         <ul class="facts" id="shopFacts"></ul>
       </section>
+
+      </div>
 
       <section class="card sessions" id="totpPanel" hidden>
         <p class="label">Double authentification</p>

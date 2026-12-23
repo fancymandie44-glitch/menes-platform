@@ -1,6 +1,6 @@
 # MENÈS COMMAND — architecture portable, cloud-first
 
-**Phase actuelle : 8 — boutique en lecture seule, mode local.** Login `mucci514`, jobs, fichiers, sauvegardes, IA plafonnée, alertes, journal Ledger COMMAND. Compose, Postgres, Caddy et PWA se lancent depuis [`command/`](../../command/README.md). Le tableau de bord exige une session. L’iPad ouvre la même PWA sur le Wi-Fi du PC. Voir [09-PHASE1-PROD.md](09-PHASE1-PROD.md). La boutique publique (`mymenes.com`) reste sur Netlify. Ledger Maison reste un outil **local Windows**. JARVIS reste en attente tant qu’aucun fournisseur IA n’est choisi.
+**Phase actuelle : core foundation sur le runtime local déjà livré.** Login `mucci514`, jobs, fichiers, sauvegardes, IA plafonnée, alertes, journal Ledger COMMAND. Compose, Postgres, Caddy et PWA se lancent depuis [`command/`](../../command/README.md). Le tableau de bord exige une session. L’iPad ouvre la même PWA sur le Wi-Fi du PC. Voir [09-PHASE1-PROD.md](09-PHASE1-PROD.md). La boutique publique (`mymenes.com`) reste sur Netlify. Ledger Maison reste un outil **local Windows**. JARVIS reste en attente tant qu’aucun fournisseur IA n’est choisi.
 
 Le PC personnel fait tourner COMMAND en mode local. Un serveur always-on pourra le remplacer plus tard, sans changer la PWA.
 
@@ -16,7 +16,8 @@ Le PC personnel fait tourner COMMAND en mode local. Un serveur always-on pourra 
 | 6 | [06-MIGRATION.md](06-MIGRATION.md) | Déplacement d’un serveur à un autre, un seul écrivain |
 | 7 | [07-SECURITY.md](07-SECURITY.md) | HTTPS, auth, rôles, secrets, réseau, audit |
 
-Ensuite : [08-PHASES.md](08-PHASES.md) — implémentation contrôlée, sans tout brancher d’un coup.
+Ensuite : [08-PHASES.md](08-PHASES.md) — implémentation contrôlée, sans tout brancher d’un coup.  
+Fondation centrale : [10-CORE-FOUNDATION.md](10-CORE-FOUNDATION.md).
 
 ## Décision d’architecture (résumé)
 
