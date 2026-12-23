@@ -4,9 +4,11 @@
 
 | Port | Service | Auth |
 | --- | --- | --- |
-| 443 | Caddy → PWA / API | session après login |
-| 80 | redirection HTTPS | — |
-| 22 | SSH | clé, IP allowlist si possible |
+| 443 / 8443 local | Caddy → PWA / API | session après login (phase 2) |
+| 80 / 8088 local | HTTP ; en local, accès LAN + téléchargement du CA | — |
+| 22 | SSH, seulement si hôte always-on | clé, IP allowlist si possible |
+
+En mode local, Caddy écoute sur le LAN (`0.0.0.0:8088` et `0.0.0.0:8443`) pour que l’iPad joigne COMMAND. Ce n’est **pas** une exposition Internet. Le certificat HTTPS local est signé par un CA de maison ; l’iPad doit faire confiance à ce CA.
 
 **Jamais** : Postgres 5432, Redis 6379, Ollama 11434, monitor admin, sur Internet.
 
@@ -60,7 +62,9 @@ Canal owner (email au minimum). Distinguer : app down, IA down, agent down, plaf
 
 ## HTTPS
 
-Let’s Encrypt via Caddy. HSTS. Pas de mixed content.
+Always-on : Let’s Encrypt via Caddy. HSTS. Pas de mixed content.
+
+Mode local : certificat maison généré par `scripts/make-local-certs.sh` ou `START-COMMAND.bat`. Les clés restent dans `command/certs/`, hors git. L’iPad installe `/local-ca.pem` puis ouvre HTTPS pour la PWA.
 
 ## Boutique Netlify actuelle
 

@@ -26,4 +26,5 @@ if [ ! -f "$ROOT/.env" ]; then
 fi
 
 python3 "$ROOT/scripts/write-icons.py"
-echo "COMMAND secrets and .env are ready in $ROOT"
+sh "$ROOT/scripts/make-local-certs.sh"
+echo "COMMAND secrets, certs and .env are ready in $ROOT"

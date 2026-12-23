@@ -1,13 +1,16 @@
-const CACHE = "menes-command-shell-v1";
+const CACHE = "menes-command-shell-v2";
 const SHELL = [
   "/",
   "/index.html",
   "/app.css",
   "/app.js",
   "/manifest.webmanifest",
+  "/icons/icon-167.png",
+  "/icons/icon-180.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
+  "/icons/apple-touch-icon-ipad.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -24,7 +27,11 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (url.pathname === "/health" || url.pathname.startsWith("/api/")) {
+  if (
+    url.pathname === "/health" ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname === "/local-ca.pem"
+  ) {
     event.respondWith(fetch(event.request));
     return;
   }

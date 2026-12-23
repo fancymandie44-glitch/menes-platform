@@ -1,37 +1,43 @@
-# MENÈS COMMAND — runtime phase 1
+# MENÈS COMMAND — mode local
 
-Hôte local de développement. Ce n’est **pas** la production, et aucun VPS n’est loué ici.
+Pas de VPS. Pas de facture mensuelle. Le PC Windows lance Docker. L’iPad ouvre la PWA sur le même Wi-Fi.
 
-Le PC (ou cette VM) lance Docker. Les données vivent dans des volumes nommés. Postgres et Redis n’ont **aucun** port publié.
+Si le PC est éteint, COMMAND s’arrête.
 
-## Démarrer en local
+## Démarrer sur Windows
+
+1. Docker Desktop démarré.
+2. Double-cliquer `START-COMMAND.bat`.
+3. Sur le PC : [http://127.0.0.1:8088/](http://127.0.0.1:8088/)
+
+## Démarrer en ligne de commande
 
 ```bash
 cd command
 sh scripts/bootstrap-dev.sh
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
-sh scripts/verify.sh
+sh scripts/print-local-urls.sh
 ```
 
-Puis ouvrir [http://127.0.0.1:8088/](http://127.0.0.1:8088/).
+Postgres et Redis n’ont aucun port publié.
 
-Santé : [http://127.0.0.1:8088/health](http://127.0.0.1:8088/health)
+## iPad
+
+1. iPad et PC sur le **même Wi-Fi**.
+2. Autoriser le port dans le pare-feu Windows si demandé (`8088` et `8443`).
+3. Dans Safari, ouvrir `http://IP-DU-PC:8088/local-ca.pem`, installer le profil, puis l’activer dans **Réglages → Général → Informations → Réglages de confiance des certificats**.
+4. Ouvrir l’URL **HTTPS**, par exemple `https://192.168.x.x:8443/`.
+5. Partager → **Sur l’écran d’accueil**.
+
+L’URL HTTP `http://192.168.x.x:8088/` ouvre le tableau de bord. L’installation PWA complète sur iPad demande HTTPS et le certificat local de confiance.
+
+`START-COMMAND.bat` utilise Docker Desktop et `openssl` (fourni par Git for Windows).
+
+## Santé
 
 - `application` — API + Postgres + Redis + disque
-- `ai` — indépendant ; `unavailable` tant qu’aucun fournisseur n’est configuré
-- `agents` — indépendants ; JARVIS est en standby jusqu’à la phase 5
-
-## Production (budget config A validé ; accès DigitalOcean + DNS WHC requis)
-
-Voir [`../docs/command/09-PHASE1-PROD.md`](../docs/command/09-PHASE1-PROD.md).
-
-Sur un VPS always-on, secrets dans `command/secrets/` (hors git), `COMMAND_DOMAIN=command.example.com`, puis :
-
-```bash
-docker compose up -d --build
-```
-
-Caddy publie 80/443 et obtient Let’s Encrypt. Ne pas utiliser `docker-compose.dev.yml` en production.
+- `ai` — indépendant
+- `agents` — indépendants
 
 ## Arrêt
 

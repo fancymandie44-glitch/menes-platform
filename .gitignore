@@ -13,6 +13,8 @@ docs/command/design/secrets/*
 command/secrets/*
 !command/secrets/.gitkeep
 command/.env
+command/certs/*
+!command/certs/.gitkeep
 .DS_Store
 Thumbs.db
 MENES-VETEMENTS-extracted

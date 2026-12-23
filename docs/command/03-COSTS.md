@@ -1,12 +1,22 @@
 # 3. Coûts mensuels estimés
 
-Prix **USD hors taxes**, relevés le **22 décembre 2026** sur les pages / agrégateurs publics. Ils bougent ; revérifier avant tout achat. Le propriétaire a validé la config A. Le droplet n’est créé qu’une fois le jeton DigitalOcean disponible.
+Prix **USD hors taxes**, relevés le **22 décembre 2026** sur les pages / agrégateurs publics. Ils bougent ; revérifier avant tout achat. Le propriétaire a choisi le mode local : **aucune** ressource payante n’est commandée.
 
 Sources principales : DigitalOcean Droplets (pages 2026), Hetzner Cloud / dédié (relevés déc. 2026), Backblaze B2 ($6.95 / To / mois), Hetzner GEX45 (€214 / mois).
 
 ## Configurations
 
-### A — Démarrage COMMAND (recommandé pour phase 1–4)
+### Local — choix actuel
+
+| Poste | Choix | USD / mois |
+| --- | --- | --- |
+| Hôte | PC Windows déjà possédé | 0 extra |
+| HTTPS | Certificat local maison | 0 |
+| **Total** | | **0** |
+
+COMMAND s’arrête si le PC s’éteint. Les configs ci-dessous restent des options always-on, non commandées.
+
+### A — Démarrage COMMAND always-on (optionnel)
 
 | Poste | Choix | USD / mois |
 | --- | --- | --- |

@@ -47,9 +47,10 @@ def pixel(x, y, w, h):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for size in (192, 512):
+    for size in (167, 180, 192, 512):
         (OUT / f"icon-{size}.png").write_bytes(png(size, size, pixel))
     (OUT / "apple-touch-icon.png").write_bytes(png(180, 180, pixel))
+    (OUT / "apple-touch-icon-ipad.png").write_bytes(png(167, 167, pixel))
 
 
 if __name__ == "__main__":

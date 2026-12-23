@@ -1,8 +1,12 @@
 # 1. Architecture révisée
 
-## Contrainte
+## Décision actuelle
 
-MENÈS COMMAND doit rester en ligne si l’ordinateur personnel est éteint. L’application primaire tourne sur un **serveur always-on**. Tous les appareils se connectent à **la même** application centrale authentifiée.
+Le propriétaire a choisi le **mode local**, sans VPS payant. COMMAND tourne sur le PC. L’iPad et les autres appareils ouvrent la même PWA. Si le PC est éteint, COMMAND local s’arrête. L’architecture always-on ci-dessous reste le contrat si un hôte distant est choisi plus tard.
+
+## Contrainte d’origine
+
+MENÈS COMMAND doit rester en ligne si l’ordinateur personnel est éteint. L’application primaire tourne alors sur un **serveur always-on**. Tous les appareils se connectent à **la même** application centrale authentifiée.
 
 ## État actuel (constaté dans ce dépôt)
 
@@ -20,7 +24,7 @@ Ledger est donc le premier composant qui casse la règle « PC éteint = systèm
 
 ```mermaid
 flowchart TB
-  subgraph clients [Clients — jamais serveurs de prod]
+  subgraph clients [Clients : PC, iPad, iPhone, navigateur]
     WIN[Windows]
     MAC[Mac]
     IPAD[iPad]

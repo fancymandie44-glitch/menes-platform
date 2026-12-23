@@ -19,7 +19,8 @@ body {
   background: var(--black);
   color: var(--white);
   font-family: var(--font-body);
-  padding: 24px 20px 48px;
+  padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+  -webkit-tap-highlight-color: transparent;
 }
 
 .top {
@@ -56,6 +57,10 @@ h1 {
   font-size: 14px;
   margin-bottom: 18px;
 }
+.banner.install strong { color: var(--gold); display: block; margin-bottom: 6px; }
+.banner.install p { margin: 0 0 8px; }
+.banner.install p:last-child { margin-bottom: 0; }
+.banner.install a { color: var(--gold); }
 
 .grid {
   display: grid;
@@ -108,14 +113,19 @@ button {
   background: transparent;
   color: var(--white);
   border: 1px solid var(--gold);
+  min-height: 44px;
   padding: 10px 16px;
   font: inherit;
   cursor: pointer;
 }
 button:hover { background: #1a160c; }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .top { flex-direction: column; align-items: flex-start; }
   .host-note { text-align: left; max-width: none; }
   .grid { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 901px) and (max-width: 1180px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

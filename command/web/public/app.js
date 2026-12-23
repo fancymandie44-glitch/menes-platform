@@ -70,6 +70,17 @@ document.getElementById("refreshBtn").addEventListener("click", loadHealth);
 loadHealth();
 setInterval(loadHealth, 15000);
 
+const standalone =
+  window.navigator.standalone === true ||
+  window.matchMedia("(display-mode: standalone)").matches;
+const isiOS =
+  /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const installBanner = document.getElementById("installBanner");
+if (installBanner && isiOS && !standalone) {
+  installBanner.hidden = false;
+}
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
