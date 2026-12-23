@@ -1,0 +1,200 @@
+# MENÈS COMMAND — design Compose (phase 0).
+# Not a production runtime. Images command-* are placeholders until later phases.
+# Persistent state MUST use named volumes. Never publish postgres/redis ports in prod.
+
+name: menes-command
+
+networks:
+  edge:
+  internal:
+    internal: true
+  ai:
+    internal: true
+
+volumes:
+  pg-data:
+  redis-data:
+  file-data:
+  caddy-data:
+  caddy-config:
+  ollama-models:
+  backup-staging:
+  monitor-data:
+
+secrets:
+  pg_password:
+    file: ./secrets/pg_password
+  redis_password:
+    file: ./secrets/redis_password
+  session_secret:
+    file: ./secrets/session_secret
+
+services:
+  caddy:
+    image: caddy:2.9
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+    depends_on:
+      web:
+        condition: service_started
+      api:
+        condition: service_healthy
+
+  web:
+    image: menes/command-web:design
+    restart: unless-stopped
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  api:
+    image: menes/command-api:design
+    restart: unless-stopped
+    networks: [edge, internal, ai]
+    secrets: [pg_password, redis_password, session_secret]
+    environment:
+      DATABASE_URL: postgres://command@postgres:5432/command
+      REDIS_URL: redis://redis:6379/0
+      FILE_ROOT: /data/files
+      AI_MONTHLY_USD_CAP: ${AI_MONTHLY_USD_CAP:-25}
+    volumes:
+      - file-data:/data/files
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    networks: [internal]
+    secrets: [pg_password]
+    environment:
+      POSTGRES_USER: command
+      POSTGRES_DB: command
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U command -d command"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    # no ports: in production
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    networks: [internal]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-changeme-dev-only}"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  worker:
+    image: menes/command-worker:design
+    restart: unless-stopped
+    networks: [internal, ai]
+    volumes:
+      - file-data:/data/files
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  scheduler:
+    image: menes/command-scheduler:design
+    restart: unless-stopped
+    networks: [internal]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8082/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  jarvis:
+    image: menes/command-jarvis:design
+    restart: unless-stopped
+    networks: [internal, ai]
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      AI_MONTHLY_USD_CAP: ${AI_MONTHLY_USD_CAP:-25}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8083/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama", "gpu"]
+    restart: unless-stopped
+    networks: [ai]
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+
+  backup:
+    image: menes/command-backup:design
+    restart: unless-stopped
+    networks: [internal]
+    volumes:
+      - pg-data:/var/lib/postgresql/data:ro
+      - file-data:/data/files:ro
+      - backup-staging:/staging
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  monitor:
+    image: menes/command-monitor:design
+    restart: unless-stopped
+    networks: [internal, edge]
+    volumes:
+      - monitor-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
