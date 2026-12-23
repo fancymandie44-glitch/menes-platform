@@ -247,11 +247,207 @@ function cookieFrom(res) {
     assert.equal(history.body.messages[0].content, 'TEST jewelry question');
   });
 
+  async function waitForTask(key, wanted) {
+    let task;
+    for (let i = 0; i < 30; i += 1) {
+      const list = await request('/api/agents', { headers: auth() });
+      task = list.body.tasks.find((item) => item.idempotency_key === key);
+      if (task && wanted.includes(task.status)) return task;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    return task;
+  }
+
+  await test('JARVIS daily priorities use stored state and mark missing objectives', async () => {
+    const key = `test-jarvis-${Date.now()}`;
+    const created = await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({ agentId: 'jarvis', type: 'daily_priorities', idempotencyKey: key, payload: {} }),
+    });
+    assert.equal(created.res.status, 200);
+    const task = await waitForTask(key, ['done', 'failed']);
+    assert.equal(task.status, 'done');
+    assert.equal(task.result.agentId, 'jarvis');
+    assert.ok(task.result.findings.some((item) => item.classification === 'missing' || item.classification === 'verified'));
+    assert.equal(task.result.externalAction, false);
+  });
+
+  await test('clothing report uses the public catalog and does not invent sales', async () => {
+    const key = `test-clothing-${Date.now()}`;
+    await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({ agentId: 'clothing', type: 'weekly_report', idempotencyKey: key, payload: {} }),
+    });
+    const task = await waitForTask(key, ['done', 'failed']);
+    assert.equal(task.status, 'done', task && task.last_error);
+    assert.equal(task.result.metrics.context, 'clothing');
+    assert.equal(task.result.metrics.salesAvailable, false);
+    assert.ok(task.result.metrics.productCount > 0);
+    assert.ok(String(task.result.metrics.source).includes('mymenes.com'));
+    assert.ok(task.result.findings.some((item) => item.classification === 'missing' && /commandes|ventes/i.test(item.claim)));
+    assert.ok(!JSON.stringify(task.result).includes('menesjewelrygrillzprice'));
+  });
+
+  await test('jewelry report stays on the jewelry source', async () => {
+    const key = `test-jewelry-${Date.now()}`;
+    await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({ agentId: 'jewelry', type: 'weekly_report', idempotencyKey: key, payload: {} }),
+    });
+    const task = await waitForTask(key, ['done', 'failed']);
+    assert.equal(task.status, 'done', task && task.last_error);
+    assert.equal(task.result.metrics.context, 'jewelry');
+    assert.equal(task.result.metrics.clothingCatalogRead, false);
+    assert.equal(task.result.metrics.ordersAvailable, false);
+    assert.ok(!String(task.result.metrics.source).includes('/api/store'));
+  });
+
+  await test('research without sources asks for information and cites a fetched page', async () => {
+    const emptyKey = `test-research-empty-${Date.now()}`;
+    await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({ agentId: 'research', type: 'source_research', idempotencyKey: emptyKey, payload: {} }),
+    });
+    const empty = await waitForTask(emptyKey, ['done', 'failed']);
+    assert.equal(empty.status, 'done');
+    assert.equal(empty.result.status, 'needs_information');
+    assert.equal(empty.result.metrics.sourcesFetched, 0);
+
+    const key = `test-research-${Date.now()}`;
+    await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({
+        agentId: 'research',
+        type: 'source_research',
+        idempotencyKey: key,
+        payload: { sources: ['https://www.mymenes.com/'] },
+      }),
+    });
+    const task = await waitForTask(key, ['done', 'failed']);
+    assert.equal(task.status, 'done', task && task.last_error);
+    assert.ok(task.result.findings.some((item) => item.classification === 'verified' && item.source));
+    assert.ok(task.result.findings.some((item) => item.classification === 'assumption'));
+  });
+
+  await test('strategy report cites saved unit reports', async () => {
+    const key = `test-strategy-${Date.now()}`;
+    await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({ agentId: 'strategy', type: 'weekly_report', idempotencyKey: key, payload: {} }),
+    });
+    const task = await waitForTask(key, ['done', 'failed']);
+    assert.equal(task.status, 'done', task && task.last_error);
+    assert.ok(task.result.metrics.clothingReports >= 1);
+    assert.ok(task.result.metrics.jewelryReports >= 1);
+    assert.ok(task.result.findings.some((item) => item.source === 'agents.reports'));
+  });
+
+  await test('agents receive only authorized capabilities and JARVIS can assign work', async () => {
+    const denied = await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({
+        agentId: 'clothing',
+        type: 'source_research',
+        idempotencyKey: `test-denied-${Date.now()}`,
+        payload: {},
+      }),
+    });
+    assert.equal(denied.res.status, 403);
+    const key = `test-assign-${Date.now()}`;
+    await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({
+        agentId: 'jarvis',
+        type: 'assign_task',
+        idempotencyKey: key,
+        payload: { targetAgent: 'clothing', taskType: 'catalog_analysis' },
+      }),
+    });
+    const task = await waitForTask(key, ['done', 'failed']);
+    assert.equal(task.status, 'done', task && task.last_error);
+    const childKey = `${task.id}:clothing:catalog_analysis`;
+    const child = await waitForTask(childKey, ['done', 'failed', 'queued', 'running']);
+    assert.ok(child);
+    const finished = await waitForTask(childKey, ['done', 'failed']);
+    assert.equal(finished.status, 'done', finished && finished.last_error);
+  });
+
+  await test('sensitive price change waits for approval and is not executed', async () => {
+    const key = `test-price-${Date.now()}`;
+    const created = await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({
+        agentId: 'clothing',
+        type: 'price_change',
+        summary: 'TEST price change',
+        idempotencyKey: key,
+        payload: { productId: 'demo', price: 1 },
+      }),
+    });
+    assert.equal(created.body.task.status, 'awaiting_approval');
+    const approved = await request(`/api/approvals/${created.body.approval.id}/approve`, {
+      method: 'POST',
+      headers: auth(),
+      body: '{}',
+    });
+    assert.equal(approved.body.approval.status, 'approved');
+    const task = await waitForTask(key, ['done', 'failed', 'queued', 'running']);
+    const finished = task && task.status === 'done' ? task : await waitForTask(key, ['done', 'failed']);
+    assert.equal(finished.status, 'done');
+    assert.equal(finished.result.executed, false);
+    assert.equal(finished.result.externalAction, false);
+  });
+
+  await test('a failed workforce task can be retried and then saved', async () => {
+    const key = `test-recover-${Date.now()}`;
+    const created = await request('/api/agent-tasks', {
+      method: 'POST',
+      headers: auth(),
+      body: JSON.stringify({ agentId: 'clothing', type: 'catalog_analysis', idempotencyKey: key, payload: {} }),
+    });
+    const done = await waitForTask(key, ['done', 'failed']);
+    assert.equal(done.status, 'done');
+    const { execFileSync } = require('child_process');
+    execFileSync('sudo', [
+      'docker', 'exec', 'menes-command-postgres-1',
+      'psql', '-U', 'command', '-d', 'command', '-c',
+      `UPDATE agents.tasks SET status = 'failed', attempts = 1, last_error = 'TEST recoverable', finished_at = now() WHERE idempotency_key = '${key}'`,
+    ]);
+    const retried = await request(`/api/agent-tasks/${created.body.task.id}/retry`, {
+      method: 'POST',
+      headers: auth(),
+      body: '{}',
+    });
+    assert.equal(retried.res.status, 200);
+    const recovered = await waitForTask(key, ['done', 'failed']);
+    assert.equal(recovered.status, 'done');
+    assert.equal(recovered.result.metrics.context, 'clothing');
+  });
+
+  await test('workforce dashboard lists agents, reports, and metrics', async () => {
+    const { res, body } = await request('/api/workforce', { headers: auth() });
+    assert.equal(res.status, 200);
+    const ids = body.agents.map((agent) => agent.id);
+    for (const id of ['jarvis', 'clothing', 'jewelry', 'research', 'strategy']) assert.ok(ids.includes(id));
+    assert.ok(body.reports.length >= 1);
+    assert.ok(body.metrics.length >= 1);
+  });
+
   await test('responsive shell includes viewport, navigation, and mobile CSS', async () => {
     const html = await request('/');
     const css = await request('/app.css');
     assert.ok(html.text.includes('width=device-width'));
     assert.ok(html.text.includes('id="mainNav"'));
+    assert.ok(html.text.includes('data-view="workforce"'));
     assert.ok(html.text.includes('MENÈS Clothing') || html.text.includes('businessLinks'));
     assert.ok(css.text.includes('@media (max-width: 900px)'));
   });

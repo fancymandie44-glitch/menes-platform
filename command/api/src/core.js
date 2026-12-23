@@ -65,6 +65,48 @@ async function handleCore(req, res, ctx) {
     return true;
   }
 
+  if (req.method === 'GET' && url === '/api/workforce') {
+    await requirePermission(pool, session, 'command.read');
+    const registry = await agents.listAgents(pool);
+    const reports = await pool.query(
+      `SELECT id, agent_id, task_id, title, body, created_at
+         FROM agents.reports
+        ORDER BY created_at DESC
+        LIMIT 20`
+    );
+    const metrics = await pool.query(
+      `SELECT agent_id,
+              count(*) FILTER (WHERE status = 'done')::int AS done,
+              count(*) FILTER (WHERE status = 'failed')::int AS failed,
+              count(*) FILTER (WHERE status IN ('queued', 'running', 'awaiting_approval'))::int AS open
+         FROM agents.tasks
+        GROUP BY agent_id`
+    );
+    const errors = await pool.query(
+      `SELECT id, agent_id, type, last_error, updated_at
+         FROM agents.tasks
+        WHERE status = 'failed' OR last_error IS NOT NULL
+        ORDER BY updated_at DESC
+        LIMIT 12`
+    );
+    const approvals = await pool.query(
+      `SELECT id, action_type, summary, status, created_at
+         FROM ops.approvals
+        WHERE status = 'pending'
+        ORDER BY created_at DESC
+        LIMIT 12`
+    );
+    send(res, 200, {
+      agents: registry.agents,
+      tasks: registry.tasks,
+      reports: reports.rows,
+      metrics: metrics.rows,
+      errors: errors.rows,
+      pendingApprovals: approvals.rows,
+    });
+    return true;
+  }
+
   if (req.method === 'POST' && url === '/api/agent-tasks') {
     await requirePermission(pool, session, 'agents.task');
     const body = await readBody(req);
