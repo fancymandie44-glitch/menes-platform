@@ -103,6 +103,7 @@ function showApp(user) {
   }
   sessionLabel.textContent = `${user.username} · ${user.role}`;
   totpPanel.hidden = user.role !== "owner";
+  showView("center");
   if (!healthTimer) healthTimer = setInterval(loadDashboard, 15000);
 }
 
@@ -165,6 +166,81 @@ async function loadJobs() {
     .join("");
 }
 
+function showView(name) {
+  document.querySelectorAll(".view").forEach((view) => {
+    view.hidden = view.getAttribute("data-view") !== name;
+  });
+  document.querySelectorAll("#mainNav button").forEach((button) => {
+    button.classList.toggle("active", button.getAttribute("data-view") === name);
+  });
+}
+
+function emptyFact(text) {
+  return `<li><span>${text}</span><strong>—</strong></li>`;
+}
+
+async function loadCenter() {
+  const data = await api("/api/command-center");
+  const control = data.control || {};
+  document.getElementById("centerNote").textContent = control.emergency_stop
+    ? "Arrêt d’urgence actif. Les tâches sont suspendues."
+    : "Vue centrale. Aucune donnée métier n’est inventée.";
+  document.getElementById("stopNote").textContent = control.emergency_stop
+    ? `Arrêt actif${control.reason ? " · " + control.reason : ""}`
+    : "Suspend les tâches et bloque les nouvelles actions sensibles.";
+  document.getElementById("businessLinks").innerHTML = (data.businesses || [])
+    .map((biz) => `<a href="${biz.url}" target="_blank" rel="noopener">${biz.name}</a>`)
+    .join("");
+  fill(document.getElementById("centerFacts"), [
+    ["Application", data.health && data.health.application ? data.health.application.status : "—"],
+    ["IA", data.health && data.health.ai ? data.health.ai.status : "—"],
+    ["Approbations", String(data.pendingApprovals || 0)],
+    ["Agents", String((data.agents || []).length)],
+  ]);
+  const approvals = await api("/api/approvals");
+  const pending = (approvals.approvals || []).filter((item) => item.status === "pending");
+  document.getElementById("centerApprovals").innerHTML = pending.length
+    ? pending.map((item) => `<li><span>${item.summary}</span><strong>${item.action_type}</strong></li>`).join("")
+    : emptyFact("Aucune approbation en attente");
+  document.getElementById("centerNotifications").innerHTML = (data.notifications || []).length
+    ? data.notifications.map((item) => `<li><span>${item.kind}</span><strong>${item.message}</strong></li>`).join("")
+    : emptyFact("Aucune notification");
+}
+
+async function loadAgentFoundation() {
+  const data = await api("/api/agents");
+  document.getElementById("agentRegistry").innerHTML = (data.agents || [])
+    .map((agent) => `<li><span>${agent.name} · ${agent.business_context}</span><strong>${agent.status}</strong></li>`)
+    .join("");
+  document.getElementById("agentTasks").innerHTML = (data.tasks || []).length
+    ? data.tasks.slice(0, 8).map((task) => `<li><span>${task.agent_id} · ${task.type}</span><strong>${task.status}</strong></li>`).join("")
+    : emptyFact("Aucune tâche");
+  const memory = await api("/api/memory?context=shared");
+  document.getElementById("memoryFacts").innerHTML = (memory.memory || []).length
+    ? memory.memory.map((item) => `<li><span>${item.memory_key}${item.demo ? " · DEMO" : ""}</span><strong>${item.business_context}</strong></li>`).join("")
+    : emptyFact("Mémoire vide");
+}
+
+async function loadApprovals() {
+  const data = await api("/api/approvals");
+  document.getElementById("approvalCards").innerHTML = (data.approvals || []).map((item) => {
+    const actions = item.status === "pending"
+      ? `<button type="button" data-approve="${item.id}">Approuver</button> <button type="button" data-reject="${item.id}">Refuser</button>`
+      : "";
+    return `<article class="approval-card"><p class="label">${item.status}</p><p>${item.summary}</p><pre>${JSON.stringify(item.details, null, 2)}</pre>${actions}</article>`;
+  }).join("") || `<p class="note">Aucune demande.</p>`;
+}
+
+async function loadActivity() {
+  const data = await api("/api/activity");
+  document.getElementById("activityFacts").innerHTML = (data.audit || []).slice(0, 10)
+    .map((item) => `<li><span>${item.action}</span><strong>${item.actor || "système"} · ${item.result}</strong></li>`)
+    .join("") || emptyFact("Aucune activité");
+  document.getElementById("agentLogFacts").innerHTML = (data.agentActions || []).slice(0, 10)
+    .map((item) => `<li><span>${item.action}</span><strong>${item.result}</strong></li>`)
+    .join("") || emptyFact("Aucun journal agent");
+}
+
 async function loadDashboard() {
   healthNote.textContent = "Lecture du tableau de bord…";
   try {
@@ -178,6 +254,10 @@ async function loadDashboard() {
     await loadAlerts().catch(() => {});
     await loadLedger().catch(() => {});
     await loadShop();
+    await loadCenter().catch(() => {});
+    await loadAgentFoundation().catch(() => {});
+    await loadApprovals().catch(() => {});
+    await loadActivity().catch(() => {});
   } catch (err) {
     if (err.status === 401) {
       showLogin();
@@ -391,6 +471,83 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
 });
 
 document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+
+document.getElementById("mainNav").addEventListener("click", (event) => {
+  const view = event.target && event.target.getAttribute("data-view");
+  if (view) showView(view);
+});
+
+document.getElementById("stopBtn").addEventListener("click", async () => {
+  await api("/api/control/emergency-stop", { method: "POST", body: JSON.stringify({ reason: "Arrêt demandé depuis le Command Center" }) });
+  await loadDashboard();
+});
+
+document.getElementById("resumeBtn").addEventListener("click", async () => {
+  await api("/api/control/resume", { method: "POST", body: "{}" });
+  await loadDashboard();
+});
+
+document.getElementById("taskForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  await api("/api/agent-tasks", {
+    method: "POST",
+    body: JSON.stringify({
+      agentId: form.get("agentId"),
+      type: form.get("type"),
+      idempotencyKey: `ui-task-${Date.now()}`,
+      payload: { note: form.get("note") },
+    }),
+  });
+  await loadAgentFoundation();
+});
+
+document.getElementById("memoryForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  await api("/api/memory", {
+    method: "POST",
+    body: JSON.stringify({
+      businessContext: form.get("businessContext"),
+      key: form.get("key"),
+      content: form.get("content"),
+      demo: false,
+    }),
+  });
+  const memory = await api(`/api/memory?context=${encodeURIComponent(form.get("businessContext"))}`);
+  document.getElementById("memoryFacts").innerHTML = (memory.memory || [])
+    .map((item) => `<li><span>${item.memory_key}${item.demo ? " · DEMO" : ""}</span><strong>${item.business_context}</strong></li>`)
+    .join("");
+});
+
+document.getElementById("sensitiveForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  await api("/api/agent-tasks", {
+    method: "POST",
+    body: JSON.stringify({
+      agentId: "jarvis",
+      type: form.get("type"),
+      summary: String(form.get("detail") || ""),
+      idempotencyKey: `ui-sensitive-${Date.now()}`,
+      payload: { detail: form.get("detail") },
+    }),
+  });
+  event.target.reset();
+  await loadApprovals();
+  await loadCenter();
+});
+
+document.getElementById("approvalCards").addEventListener("click", async (event) => {
+  const approve = event.target && event.target.getAttribute("data-approve");
+  const reject = event.target && event.target.getAttribute("data-reject");
+  if (!approve && !reject) return;
+  const id = approve || reject;
+  await api(`/api/approvals/${id}/${approve ? "approve" : "reject"}`, { method: "POST", body: "{}" });
+  await loadApprovals();
+  await loadAgentFoundation();
+  await loadCenter();
+});
 
 sessionFacts.addEventListener("click", async (event) => {
   const id = event.target && event.target.getAttribute("data-revoke");

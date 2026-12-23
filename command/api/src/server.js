@@ -12,6 +12,9 @@ const files = require('./files');
 const ledger = require('./ledger');
 const shop = require('./shop');
 const { callJson, backupUrl, jarvisUrl, monitorUrl } = require('./adapters');
+const { handleCore } = require('./core');
+const { apiDocs } = require('./docs');
+const { isSensitive, getControl } = require('./control');
 
 function readOwnerPassword() {
   const dir = process.env.OWNER_SECRETS_DIR;
@@ -140,9 +143,15 @@ const server = http.createServer(async (req, res) => {
       send(res, 200, {
         name: 'MENÈS COMMAND',
         phase: 8,
+        coreFoundation: true,
         auth: 'session',
         pcRequired: true,
       });
+      return;
+    }
+
+    if (req.method === 'GET' && url === '/api/docs') {
+      send(res, 200, apiDocs());
       return;
     }
 
@@ -249,7 +258,19 @@ const server = http.createServer(async (req, res) => {
       const type = String(body.type || 'record_effect');
       const idempotencyKey = String(body.idempotencyKey || '').trim();
       if (!idempotencyKey) {
-        send(res, 400, { error: 'idempotencyKey requis.' });
+        send(res, 400, { error: 'idempotencyKey requis.', code: 'invalid_job' });
+        return;
+      }
+      if (isSensitive(type, body.payload)) {
+        send(res, 409, {
+          error: 'Action sensible. Créez une tâche agent ; elle attendra une approbation.',
+          code: 'approval_required',
+        });
+        return;
+      }
+      const control = await getControl(pool);
+      if (control.emergency_stop) {
+        send(res, 409, { error: 'Arrêt d’urgence actif.', code: 'emergency_stop' });
         return;
       }
       send(res, 200, await jobs.enqueueJob(pool, redis, {
@@ -401,11 +422,27 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    send(res, 404, { error: 'not found' });
+    if (url.startsWith('/api/')) {
+      const session = await requireSession(req);
+      const handled = await handleCore(req, res, {
+        pool,
+        redis,
+        fileRoot,
+        urls,
+        session,
+        url,
+        send,
+        readBody,
+      });
+      if (handled) return;
+    }
+
+    send(res, 404, { error: 'not found', code: 'not_found' });
   } catch (err) {
     const status = err.status || 500;
     send(res, status, {
       error: err.message || 'erreur',
+      code: err.code || (status === 401 ? 'auth_required' : status === 500 ? 'internal_error' : 'request_failed'),
       totpRequired: !!err.totpRequired,
     });
   }

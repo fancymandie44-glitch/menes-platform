@@ -47,6 +47,14 @@ Le worker et le scheduler tournent en local. Une tâche a une clé unique : si l
 - Le journal Ledger dans COMMAND est local. Ledger Maison Windows n’est pas déplacé.
 - La boutique est lue seulement. `mymenes.com` reste sur Netlify.
 
+## Core foundation
+
+Le Command Center ajoute navigation, agents enregistrés, tâches, approbations et arrêt d’urgence. Une action sensible attend le détail exact et une décision du propriétaire. Aucune intégration de paiement, de publicité ou de message externe n’est branchée.
+
+```bash
+node tests/run.js
+```
+
 ## Santé
 
 - `application` — API + Postgres + Redis + disque
