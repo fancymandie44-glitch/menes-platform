@@ -79,8 +79,10 @@ services:
       REDIS_PORT: "6379"
       REDIS_PASSWORD_FILE: /run/secrets/redis_password
       SESSION_SECRET_FILE: /run/secrets/session_secret
-      OWNER_USERNAME: ${OWNER_USERNAME:-owner}
+      OWNER_USERNAME: ${OWNER_USERNAME:-mucci514}
+      OWNER_EMAIL: ${OWNER_EMAIL:-mymenes2022@gmail.com}
       OWNER_PASSWORD_FILE: /run/secrets/owner_password
+      OWNER_SECRETS_DIR: /owner-secrets
       FILE_ROOT: /data/files
       MIGRATIONS_DIR: /app/migrations
       JARVIS_URL: ${JARVIS_URL:-http://jarvis:8083}
@@ -91,6 +93,7 @@ services:
       AI_MONTHLY_USD_CAP: ${AI_MONTHLY_USD_CAP:-25}
     volumes:
       - file-data:/data/files
+      - ./secrets:/owner-secrets
     depends_on:
       postgres:
         condition: service_healthy

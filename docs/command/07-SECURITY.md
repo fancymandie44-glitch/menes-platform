@@ -15,9 +15,11 @@ En mode local, Caddy écoute sur le LAN (`0.0.0.0:8088` et `0.0.0.0:8443`) pour 
 ## Authentification
 
 - Comptes nominatifs, mots de passe Argon2id.
+- Compte propriétaire : `mucci514`, email de récupération associé.
+- Mot de passe oublié : code à usage unique écrit sur le PC dans `command/secrets/password_reset.txt` (pas d’envoi email tant qu’aucun SMTP n’est configuré).
 - TOTP recommandé pour le rôle `owner`.
 - Sessions serveur (cookie `HttpOnly` `Secure` `SameSite=Lax`).
-- Rate-limit login.
+- Rate-limit login et reset.
 - Appareils : liste des sessions révocables (iPhone perdu = révocation).
 
 PWA : même auth que le navigateur. Pas de mot de passe dans le service worker.

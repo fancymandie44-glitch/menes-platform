@@ -49,14 +49,35 @@
     <section class="login card" id="loginPanel">
       <p class="label">Connexion</p>
       <h2>Ouvrir COMMAND</h2>
-      <p class="note">Compte initial : <strong>owner</strong>. Le mot de passe est dans <code>command/secrets/owner_password</code>.</p>
+      <p class="note">Identifiant : <strong>mucci514</strong>. Vous pouvez aussi entrer l’email du compte. Le mot de passe est dans <code>command/secrets/owner_password</code>.</p>
       <form id="loginForm">
-        <label>Identifiant <input name="username" autocomplete="username" value="owner" required /></label>
+        <label>Identifiant ou email <input name="username" autocomplete="username" value="mucci514" required /></label>
         <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required /></label>
         <label id="totpField" hidden>Code 2FA <input name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></label>
         <p class="error" id="loginError" hidden></p>
+        <p class="note" id="loginNote" hidden></p>
         <button type="submit">Entrer</button>
       </form>
+      <button type="button" class="linkish" id="forgotToggle">Mot de passe oublié</button>
+    </section>
+
+    <section class="login card" id="resetPanel" hidden>
+      <p class="label">Réinitialisation</p>
+      <h2>Nouveau mot de passe</h2>
+      <p class="note">Entrez l’identifiant ou l’email. Le code est écrit sur le PC dans <code>command/secrets/password_reset.txt</code>.</p>
+      <form id="forgotForm">
+        <label>Identifiant ou email <input name="username" autocomplete="username" value="mucci514" required /></label>
+        <button type="submit">Créer un code</button>
+      </form>
+      <p class="note" id="forgotNote" hidden></p>
+      <form id="resetForm">
+        <label>Identifiant ou email <input name="username" autocomplete="username" value="mucci514" required /></label>
+        <label>Code <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required /></label>
+        <label>Nouveau mot de passe <input name="password" type="password" autocomplete="new-password" minlength="8" required /></label>
+        <p class="error" id="resetError" hidden></p>
+        <button type="submit">Enregistrer le mot de passe</button>
+      </form>
+      <button type="button" class="linkish" id="backToLogin">Retour à la connexion</button>
     </section>
 
     <div id="appPanel" hidden>

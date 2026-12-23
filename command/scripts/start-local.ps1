@@ -78,7 +78,7 @@ if ($LASTEXITCODE -ne 0) { throw "docker compose a echoue." }
 Write-Host ""
 Write-Host "COMMAND local demarre."
 Write-Host "  PC: http://127.0.0.1:8088/"
-Write-Host "  Login: owner"
+Write-Host "  Login: mucci514"
 Write-Host "  Mot de passe: command\secrets\owner_password"
 foreach ($ip in $ips) {
   if ($ip -eq "127.0.0.1") { continue }

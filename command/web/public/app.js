@@ -6,10 +6,16 @@ const aiFacts = document.getElementById("aiFacts");
 const agentFacts = document.getElementById("agentFacts");
 const healthNote = document.getElementById("healthNote");
 const loginPanel = document.getElementById("loginPanel");
+const resetPanel = document.getElementById("resetPanel");
 const appPanel = document.getElementById("appPanel");
+const forgotForm = document.getElementById("forgotForm");
+const resetForm = document.getElementById("resetForm");
+const forgotNote = document.getElementById("forgotNote");
+const resetError = document.getElementById("resetError");
 const phaseBanner = document.getElementById("phaseBanner");
 const loginForm = document.getElementById("loginForm");
 const loginError = document.getElementById("loginError");
+const loginNote = document.getElementById("loginNote");
 const totpField = document.getElementById("totpField");
 const sessionBar = document.getElementById("sessionBar");
 const sessionLabel = document.getElementById("sessionLabel");
@@ -61,6 +67,7 @@ async function api(path, options = {}) {
 function showLogin() {
   currentUser = null;
   loginPanel.hidden = false;
+  resetPanel.hidden = true;
   appPanel.hidden = true;
   sessionBar.hidden = true;
   if (phaseBanner) {
@@ -76,6 +83,7 @@ function showLogin() {
 function showApp(user) {
   currentUser = user;
   loginPanel.hidden = true;
+  resetPanel.hidden = true;
   appPanel.hidden = false;
   sessionBar.hidden = false;
   if (phaseBanner) {
@@ -151,6 +159,7 @@ async function loadDashboard() {
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   loginError.hidden = true;
+  if (loginNote) loginNote.hidden = true;
   const form = new FormData(loginForm);
   try {
     const data = await api("/api/auth/login", {
@@ -168,6 +177,57 @@ loginForm.addEventListener("submit", async (event) => {
     if (err.totpRequired) totpField.hidden = false;
     loginError.hidden = false;
     loginError.textContent = err.message;
+  }
+});
+
+document.getElementById("forgotToggle").addEventListener("click", () => {
+  loginPanel.hidden = true;
+  resetPanel.hidden = false;
+  forgotNote.hidden = true;
+  resetError.hidden = true;
+});
+
+document.getElementById("backToLogin").addEventListener("click", showLogin);
+
+forgotForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  resetError.hidden = true;
+  const form = new FormData(forgotForm);
+  try {
+    const data = await api("/api/auth/forgot", {
+      method: "POST",
+      body: JSON.stringify({ username: form.get("username") }),
+    });
+    forgotNote.hidden = false;
+    forgotNote.textContent = data.message;
+    resetForm.username.value = form.get("username");
+  } catch (err) {
+    resetError.hidden = false;
+    resetError.textContent = err.message;
+  }
+});
+
+resetForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  resetError.hidden = true;
+  const form = new FormData(resetForm);
+  try {
+    await api("/api/auth/reset", {
+      method: "POST",
+      body: JSON.stringify({
+        username: form.get("username"),
+        code: form.get("code"),
+        password: form.get("password"),
+      }),
+    });
+    resetForm.password.value = "";
+    resetForm.code.value = "";
+    showLogin();
+    loginNote.hidden = false;
+    loginNote.textContent = "Mot de passe mis à jour. Connectez-vous.";
+  } catch (err) {
+    resetError.hidden = false;
+    resetError.textContent = err.message;
   }
 });
 

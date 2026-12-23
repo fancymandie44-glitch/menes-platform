@@ -25,7 +25,7 @@ $CURL "$BASE/manifest.webmanifest" | grep -q "standalone"
 echo "== PWA icons =="
 $CURL -I "$BASE/icons/apple-touch-icon.png" | grep -q "200"
 $CURL -I "$BASE/icons/apple-touch-icon-ipad.png" | grep -q "200"
-$CURL "$BASE/sw.js" | grep -q "menes-command-shell-v6"
+$CURL "$BASE/sw.js" | grep -q "menes-command-shell-v8"
 
 echo "== auth gate =="
 if [ "${BASE#https://}" != "$BASE" ]; then
@@ -36,8 +36,8 @@ fi
 echo "$code" | grep -q "401"
 OWNER_PASS="$(cat "$ROOT/secrets/owner_password")"
 $CURL -c /tmp/command-owner.jar -H "Content-Type: application/json" \
-  -d "{\"username\":\"owner\",\"password\":\"$OWNER_PASS\"}" \
-  "$BASE/api/auth/login" | grep -q '"role":"owner"'
+  -d "{\"username\":\"mucci514\",\"password\":\"$OWNER_PASS\"}" \
+  "$BASE/api/auth/login" | grep -q '"username":"mucci514"'
 $CURL -b /tmp/command-owner.jar "$BASE/api/dashboard" | grep -q '"application"'
 $CURL -b /tmp/command-owner.jar "$BASE/api/auth/sessions" | grep -q '"sessions"'
 

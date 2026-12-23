@@ -86,16 +86,61 @@ async function audit(pool, actor, action, result, detail) {
   );
 }
 
-async function seedOwner(pool, username, password) {
-  const existing = await pool.query('SELECT 1 FROM auth.users LIMIT 1');
-  if (existing.rowCount) return false;
-  const passwordHash = await hashPassword(password);
-  await pool.query(
-    'INSERT INTO auth.users (username, password_hash, role) VALUES ($1, $2, $3)',
-    [username, passwordHash, 'owner']
+function normalizeLogin(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+async function findUserByLogin(pool, login) {
+  const key = normalizeLogin(login);
+  if (!key) return null;
+  const found = await pool.query(
+    `SELECT id, username, email, password_hash, role, totp_secret, totp_enabled, disabled_at
+       FROM auth.users
+      WHERE username = $1 OR lower(email) = $1
+      LIMIT 1`,
+    [key]
   );
-  await audit(pool, username, 'owner.seed', 'ok', { role: 'owner' });
-  return true;
+  return found.rows[0] || null;
+}
+
+async function seedOwner(pool, username, email, password) {
+  const ownerName = normalizeLogin(username);
+  const ownerEmail = normalizeLogin(email);
+  const existing = await pool.query(
+    `SELECT id, username, email, password_hash
+       FROM auth.users
+      WHERE role = 'owner' OR username = $1 OR lower(email) = $2
+      ORDER BY created_at ASC
+      LIMIT 1`,
+    [ownerName, ownerEmail]
+  );
+  if (!existing.rowCount) {
+    const passwordHash = await hashPassword(password);
+    await pool.query(
+      'INSERT INTO auth.users (username, email, password_hash, role) VALUES ($1, $2, $3, $4)',
+      [ownerName, ownerEmail || null, passwordHash, 'owner']
+    );
+    await audit(pool, ownerName, 'owner.seed', 'ok', { role: 'owner' });
+    return true;
+  }
+
+  const row = existing.rows[0];
+  const passwordMatches = await verifyPassword(password, row.password_hash);
+  const passwordHash = passwordMatches ? row.password_hash : await hashPassword(password);
+  await pool.query(
+    `UPDATE auth.users
+        SET username = $1,
+            email = $2,
+            password_hash = $3,
+            role = 'owner',
+            disabled_at = NULL
+      WHERE id = $4`,
+    [ownerName, ownerEmail || null, passwordHash, row.id]
+  );
+  if (row.username !== ownerName || row.email !== ownerEmail || !passwordMatches) {
+    await audit(pool, ownerName, 'owner.sync', 'ok', { renamedFrom: row.username });
+  }
+  return false;
 }
 
 async function rateLimit(redis, key) {
@@ -123,7 +168,7 @@ async function loadSession(pool, req, sessionSecret) {
   const tokenHash = hashToken(token, sessionSecret);
   const result = await pool.query(
     `SELECT s.id AS session_id, s.expires_at, s.revoked_at,
-            u.id, u.username, u.role, u.totp_enabled, u.disabled_at
+            u.id, u.username, u.email, u.role, u.totp_enabled, u.disabled_at
        FROM auth.sessions s
        JOIN auth.users u ON u.id = s.user_id
       WHERE s.token_hash = $1`,
@@ -141,6 +186,7 @@ function publicUser(row) {
   return {
     id: row.id,
     username: row.username,
+    email: row.email || null,
     role: row.role,
     totpEnabled: !!row.totp_enabled,
     sessionId: row.session_id,
@@ -148,7 +194,7 @@ function publicUser(row) {
 }
 
 async function login(pool, redis, sessionSecret, req, body) {
-  const username = String(body.username || '').trim().toLowerCase();
+  const username = normalizeLogin(body.username);
   const password = String(body.password || '');
   const totp = String(body.totp || '').trim();
   const ip = clientIp(req);
@@ -169,11 +215,7 @@ async function login(pool, redis, sessionSecret, req, body) {
     throw error;
   }
 
-  const found = await pool.query(
-    'SELECT id, username, password_hash, role, totp_secret, totp_enabled, disabled_at FROM auth.users WHERE username = $1',
-    [username]
-  );
-  const user = found.rows[0];
+  const user = await findUserByLogin(pool, username);
   const passwordOk = user ? await verifyPassword(password, user.password_hash) : false;
   if (!user || user.disabled_at || !passwordOk) {
     await rateLimit(redis, limitKey);
@@ -201,6 +243,7 @@ async function login(pool, redis, sessionSecret, req, body) {
     user: {
       id: user.id,
       username: user.username,
+      email: user.email || null,
       role: user.role,
       totpEnabled: !!user.totp_enabled,
       sessionId: created.session.id,
@@ -269,11 +312,167 @@ async function enableTotp(pool, user, code) {
   await audit(pool, user.username, 'totp.enable', 'ok', {});
 }
 
+function resetFilePath() {
+  return process.env.OWNER_SECRETS_DIR
+    ? `${process.env.OWNER_SECRETS_DIR.replace(/\/$/, '')}/password_reset.txt`
+    : '';
+}
+
+function ownerPasswordPath() {
+  return process.env.OWNER_SECRETS_DIR
+    ? `${process.env.OWNER_SECRETS_DIR.replace(/\/$/, '')}/owner_password`
+    : '';
+}
+
+function writeOwnerSecret(file, contents) {
+  const fs = require('fs');
+  const path = require('path');
+  if (!file) {
+    const error = new Error('Le dossier secrets du propriétaire est indisponible.');
+    error.status = 503;
+    throw error;
+  }
+  fs.writeFileSync(file, `${contents}\n`, { mode: 0o600 });
+  try {
+    const dir = fs.statSync(path.dirname(file));
+    fs.chownSync(file, dir.uid, dir.gid);
+    fs.chmodSync(file, 0o600);
+  } catch (_) {
+    // The reset already succeeded if the file was written.
+  }
+}
+
+async function requestPasswordReset(pool, redis, sessionSecret, req, body) {
+  const login = normalizeLogin(body.username);
+  const ip = clientIp(req);
+  const limitKey = `command:reset:${ip}:${login || '-'}`;
+  let fails = 0;
+  try {
+    fails = Number(await redisCmd(redis, ['GET', limitKey])) || 0;
+  } catch (err) {
+    const error = new Error('rate limiter unavailable');
+    error.status = 503;
+    throw error;
+  }
+  if (fails >= LOGIN_MAX_FAILS) {
+    const error = new Error('Trop de tentatives. Réessayez plus tard.');
+    error.status = 429;
+    throw error;
+  }
+  await rateLimit(redis, limitKey);
+
+  const generic = {
+    ok: true,
+    message:
+      'Si le compte existe, un code de réinitialisation a été écrit sur le PC dans command/secrets/password_reset.txt. Il expire dans 30 minutes.',
+  };
+
+  const user = await findUserByLogin(pool, login);
+  if (!user || user.disabled_at) {
+    await audit(pool, login || null, 'password.forgot', 'ignored', { ip });
+    return generic;
+  }
+
+  const code = String(crypto.randomInt(0, 100000000)).padStart(8, '0');
+  const tokenHash = hashToken(code, sessionSecret);
+  const expires = new Date(Date.now() + 30 * 60 * 1000);
+  await pool.query(
+    'UPDATE auth.password_resets SET used_at = now() WHERE user_id = $1 AND used_at IS NULL',
+    [user.id]
+  );
+  await pool.query(
+    `INSERT INTO auth.password_resets (user_id, token_hash, expires_at)
+     VALUES ($1, $2, $3)`,
+    [user.id, tokenHash, expires]
+  );
+  writeOwnerSecret(
+    resetFilePath(),
+    [
+      'MENES COMMAND password reset',
+      `username=${user.username}`,
+      `code=${code}`,
+      `expires=${expires.toISOString()}`,
+    ].join('\n')
+  );
+  await audit(pool, user.username, 'password.forgot', 'ok', { ip });
+  return generic;
+}
+
+async function resetPassword(pool, redis, sessionSecret, req, body) {
+  const login = normalizeLogin(body.username);
+  const code = String(body.code || '').trim();
+  const password = String(body.password || '');
+  const ip = clientIp(req);
+  const limitKey = `command:reset-apply:${ip}:${login || '-'}`;
+
+  if (password.length < 8) {
+    const error = new Error('Le nouveau mot de passe doit contenir au moins 8 caractères.');
+    error.status = 400;
+    throw error;
+  }
+
+  let fails = 0;
+  try {
+    fails = Number(await redisCmd(redis, ['GET', limitKey])) || 0;
+  } catch (err) {
+    const error = new Error('rate limiter unavailable');
+    error.status = 503;
+    throw error;
+  }
+  if (fails >= LOGIN_MAX_FAILS) {
+    const error = new Error('Trop de tentatives. Réessayez plus tard.');
+    error.status = 429;
+    throw error;
+  }
+
+  const user = await findUserByLogin(pool, login);
+  const tokenHash = hashToken(code, sessionSecret);
+  const found = user
+    ? await pool.query(
+        `SELECT id FROM auth.password_resets
+          WHERE user_id = $1 AND token_hash = $2 AND used_at IS NULL AND expires_at > now()
+          ORDER BY created_at DESC
+          LIMIT 1`,
+        [user.id, tokenHash]
+      )
+    : { rowCount: 0, rows: [] };
+
+  if (!user || user.disabled_at || !found.rowCount) {
+    await rateLimit(redis, limitKey);
+    await audit(pool, login || null, 'password.reset', 'denied', { ip });
+    const error = new Error('Code de réinitialisation invalide ou expiré.');
+    error.status = 401;
+    throw error;
+  }
+
+  const passwordHash = await hashPassword(password);
+  await pool.query('UPDATE auth.users SET password_hash = $1 WHERE id = $2', [passwordHash, user.id]);
+  await pool.query('UPDATE auth.password_resets SET used_at = now() WHERE id = $1', [found.rows[0].id]);
+  await pool.query(
+    'UPDATE auth.sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL',
+    [user.id]
+  );
+  writeOwnerSecret(ownerPasswordPath(), password);
+  try {
+    const fs = require('fs');
+    const resetFile = resetFilePath();
+    if (resetFile && fs.existsSync(resetFile)) fs.unlinkSync(resetFile);
+  } catch (_) {
+    // Reset already succeeded in the database.
+  }
+  await redisCmd(redis, ['DEL', limitKey]).catch(() => {});
+  await audit(pool, user.username, 'password.reset', 'ok', { ip });
+  return { ok: true };
+}
+
 async function recentAudit(pool) {
   const result = await pool.query(
     `SELECT at, actor, action, result, detail
        FROM audit.events
-      WHERE action IN ('login', 'logout', 'session.revoke', 'totp.setup', 'totp.enable', 'owner.seed')
+      WHERE action IN (
+        'login', 'logout', 'session.revoke', 'totp.setup', 'totp.enable',
+        'owner.seed', 'owner.sync', 'password.forgot', 'password.reset'
+      )
       ORDER BY at DESC
       LIMIT 30`
   );
@@ -292,6 +491,8 @@ module.exports = {
   revokeSession,
   startTotp,
   enableTotp,
+  requestPasswordReset,
+  resetPassword,
   recentAudit,
   cookieHeader,
   clearCookieHeader,

@@ -5,12 +5,23 @@ const { Pool } = require('pg');
 const { readSecret } = require('./secrets');
 const { migrate, markBoot } = require('./migrate');
 const { collectHealth } = require('./health');
+const fs = require('fs');
 const auth = require('./auth');
+
+function readOwnerPassword() {
+  const dir = process.env.OWNER_SECRETS_DIR;
+  if (dir) {
+    const file = `${dir.replace(/\/$/, '')}/owner_password`;
+    if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8').trim();
+  }
+  return readSecret('OWNER_PASSWORD');
+}
 
 const port = Number(process.env.PORT || 8080);
 const fileRoot = process.env.FILE_ROOT || '/data/files';
 const migrationsDir = process.env.MIGRATIONS_DIR || '/app/migrations';
-const ownerUsername = String(process.env.OWNER_USERNAME || 'owner').trim().toLowerCase();
+const ownerUsername = String(process.env.OWNER_USERNAME || 'mucci514').trim().toLowerCase();
+const ownerEmail = String(process.env.OWNER_EMAIL || 'mymenes2022@gmail.com').trim().toLowerCase();
 
 const pool = new Pool({
   host: process.env.PGHOST || 'postgres',
@@ -140,6 +151,20 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === 'POST' && url === '/api/auth/forgot') {
+      const body = await readBody(req);
+      const sessionSecret = readSecret('SESSION_SECRET');
+      send(res, 200, await auth.requestPasswordReset(pool, redis, sessionSecret, req, body));
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/auth/reset') {
+      const body = await readBody(req);
+      const sessionSecret = readSecret('SESSION_SECRET');
+      send(res, 200, await auth.resetPassword(pool, redis, sessionSecret, req, body));
+      return;
+    }
+
     if (req.method === 'POST' && url === '/api/auth/logout') {
       const sessionSecret = readSecret('SESSION_SECRET');
       await auth.logout(pool, req, sessionSecret);
@@ -222,7 +247,7 @@ const server = http.createServer(async (req, res) => {
 
 async function start() {
   readSecret('SESSION_SECRET');
-  const ownerPassword = readSecret('OWNER_PASSWORD');
+  const ownerPassword = readOwnerPassword();
   for (let attempt = 1; attempt <= 20; attempt += 1) {
     try {
       await pool.query('SELECT 1');
@@ -234,7 +259,7 @@ async function start() {
   }
   const result = await migrate(pool, migrationsDir);
   await markBoot(pool);
-  const seeded = await auth.seedOwner(pool, ownerUsername, ownerPassword);
+  const seeded = await auth.seedOwner(pool, ownerUsername, ownerEmail, ownerPassword);
   process.stdout.write(`migrations applied: ${result.applied.join(', ') || '(already current)'}\n`);
   if (seeded) process.stdout.write(`owner account created: ${ownerUsername}\n`);
   server.listen(port, '0.0.0.0', () => {
