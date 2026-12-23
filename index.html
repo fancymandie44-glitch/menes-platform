@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/shop.css?v=20261217ship">
+  <link rel="stylesheet" href="/shop.css?v=20261223reviews">
   <script>
     // Prefer English before shop.js loads (avoids French flash)
     try {
@@ -270,6 +270,7 @@
         <span class="section-label" data-i18n="reviews_label">Customer reviews</span>
         <h2 data-i18n="reviews_title">What they say</h2>
         <p class="section-sub" data-i18n="reviews_sub">Ratings verified by the MENES community.</p>
+        <button type="button" id="reviewNotesToggle" class="review-notes-toggle hidden" aria-pressed="true"></button>
       </div>
       <div id="reviewsSummary" class="reviews-summary"></div>
       <div id="reviewsGrid" class="reviews-grid"></div>
@@ -531,8 +532,11 @@
   </div>
 
   <div id="purchaseTicker" class="purchase-ticker hidden" role="status" aria-live="polite">
-    <span id="purchaseTickerText" class="purchase-ticker-text"></span>
-    <button type="button" id="purchaseTickerClose" class="purchase-ticker-close" aria-label="Close" data-i18n-aria="close">&times;</button>
+    <div class="purchase-ticker-copy">
+      <span id="purchaseTickerKicker" class="purchase-ticker-kicker"></span>
+      <span id="purchaseTickerText" class="purchase-ticker-text"></span>
+    </div>
+    <button type="button" id="purchaseTickerClose" class="purchase-ticker-close" aria-label="Hide reviews">&times;</button>
   </div>
 
   <div id="vipOverlay" class="vip-overlay hidden" aria-hidden="true">
@@ -646,7 +650,7 @@
   <script src="/config.js?v=20260805b"></script>
   <script src="/data/bundles.js?v=20261217ship"></script>
   <script src="/shop-bundles.js?v=20261217xmas"></script>
-  <script src="/shop.js?v=20261217ship"></script>
+  <script src="/shop.js?v=20261223reviews"></script>
   <script src="/shop-track.js?v=20261108x"></script>
 </body>
 </html>
