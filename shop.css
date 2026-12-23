@@ -941,7 +941,8 @@ body.scroll-locked .checkout-pay-dock {
 @keyframes fadeUp { from { opacity: 0; transform: translate(-50%, 12px); } }
 
 .purchase-ticker {
-  position: fixed; bottom: 24px; left: 24px; z-index: 150; max-width: min(360px, calc(100vw - 48px));
+  position: fixed; bottom: calc(24px + env(safe-area-inset-bottom)); left: 24px; z-index: 150;
+  max-width: min(380px, calc(100vw - 48px));
   display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
   background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--radius);
   box-shadow: 0 8px 32px rgba(0,0,0,0.4); animation: tickerIn 0.4s var(--ease);
@@ -949,13 +950,26 @@ body.scroll-locked .checkout-pay-dock {
 .purchase-ticker.is-out { animation: tickerOut 0.3s var(--ease) forwards; }
 @keyframes tickerIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes tickerOut { to { opacity: 0; transform: translateY(8px); } }
-.purchase-ticker-text { flex: 1; font-size: 0.78rem; line-height: 1.45; color: var(--gray-600); }
+.purchase-ticker-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.purchase-ticker-kicker {
+  font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600;
+}
+.purchase-ticker-text { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; line-height: 1.45; color: var(--gray-600); }
 .purchase-ticker-text strong { color: var(--white); font-weight: 600; }
+.purchase-ticker-stars { color: var(--gold); letter-spacing: 0.04em; font-size: 0.72rem; }
+.purchase-ticker-quote { color: var(--gray-600); }
+.purchase-ticker-product { color: var(--gray-400); font-size: 0.7rem; }
 .purchase-ticker-close {
   flex-shrink: 0; background: none; border: none; color: var(--gray-400); cursor: pointer;
   font-size: 1.1rem; line-height: 1; padding: 0 2px; transition: color 0.2s;
 }
 .purchase-ticker-close:hover { color: var(--white); }
+.review-notes-toggle {
+  margin-top: 12px; background: none; border: none; padding: 0;
+  color: var(--gold); cursor: pointer; font: inherit; font-size: 0.78rem;
+  letter-spacing: 0.02em; text-decoration: underline; text-underline-offset: 3px;
+}
+.review-notes-toggle:hover { color: var(--white); }
 
 .vip-overlay {
   position: fixed; inset: 0; z-index: 350; background: rgba(0,0,0,0.72);
@@ -1160,7 +1174,7 @@ body.scroll-locked .checkout-pay-dock {
   .email-form { width: 100%; max-width: none; flex-direction: column; }
   .bundle-inner { flex-direction: column; text-align: left; }
   .sticky-atc-btn { min-width: 110px; }
-  .purchase-ticker { left: 16px; right: 16px; bottom: 16px; max-width: none; }
+  .purchase-ticker { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: none; }
 }
 
 /* --- Premium micro-interactions --- */
@@ -1535,8 +1549,9 @@ body.scroll-locked .checkout-pay-dock {
 }
 .hc-slide-banner:hover .promo-banner-btn { background: var(--white); transform: translateY(-2px); }
 .promo-banner-ship {
-  display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; color: var(--white);
-  background: rgba(5,5,5,0.62); padding: 5px 12px; border-radius: 999px; backdrop-filter: blur(2px);
+  display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; color: var(--black);
+  background: linear-gradient(90deg, #e8c56a, #c9a84c 55%, #e8c56a); padding: 7px 14px; border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35); animation: fomoPulse 2.2s ease-in-out infinite;
 }
 .promo-banner-timer {
   display: inline-block; font-family: var(--font-display); font-size: 0.88rem; font-weight: 700;
