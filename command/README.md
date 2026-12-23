@@ -36,6 +36,10 @@ L’URL HTTP `http://192.168.x.x:8088/` ouvre le tableau de bord. L’installati
 
 `START-COMMAND.bat` utilise Docker Desktop et `openssl` (fourni par Git for Windows).
 
+## Jobs
+
+Le worker et le scheduler tournent en local. Une tâche a une clé unique : si le worker est tué, la reprise ne crée pas un second effet.
+
 ## Santé
 
 - `application` — API + Postgres + Redis + disque

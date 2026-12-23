@@ -1,6 +1,6 @@
 # MENÈS COMMAND — architecture portable, cloud-first
 
-**Phase actuelle : 2 — authentification PWA, mode local.** Compte `mucci514`, sessions, et réinitialisation du mot de passe. Compose, Postgres, Caddy et PWA se lancent depuis [`command/`](../../command/README.md). Le tableau de bord exige une session. L’iPad ouvre la même PWA sur le Wi-Fi du PC. Voir [09-PHASE1-PROD.md](09-PHASE1-PROD.md). La boutique publique (`mymenes.com`) reste sur Netlify. Ledger Maison reste un outil **local Windows**. JARVIS n’orchestre pas encore de modèles.
+**Phase actuelle : 3 — jobs, mode local.** Compte `mucci514`, sessions, réinitialisation du mot de passe, worker et scheduler idempotents. Compose, Postgres, Caddy et PWA se lancent depuis [`command/`](../../command/README.md). Le tableau de bord exige une session. L’iPad ouvre la même PWA sur le Wi-Fi du PC. Voir [09-PHASE1-PROD.md](09-PHASE1-PROD.md). La boutique publique (`mymenes.com`) reste sur Netlify. Ledger Maison reste un outil **local Windows**. JARVIS n’orchestre pas encore de modèles.
 
 Le PC personnel fait tourner COMMAND en mode local. Un serveur always-on pourra le remplacer plus tard, sans changer la PWA.
 

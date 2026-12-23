@@ -7,6 +7,7 @@ const { migrate, markBoot } = require('./migrate');
 const { collectHealth } = require('./health');
 const fs = require('fs');
 const auth = require('./auth');
+const jobs = require('./jobs');
 
 function readOwnerPassword() {
   const dir = process.env.OWNER_SECRETS_DIR;
@@ -134,7 +135,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url === '/api/meta') {
       send(res, 200, {
         name: 'MENÈS COMMAND',
-        phase: 2,
+        phase: 3,
         auth: 'session',
         pcRequired: true,
       });
@@ -225,6 +226,33 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       await auth.enableTotp(pool, session, body.code);
       send(res, 200, { ok: true, totpEnabled: true });
+      return;
+    }
+
+    if (req.method === 'GET' && url === '/api/jobs') {
+      await requireSession(req);
+      send(res, 200, await jobs.listJobs(pool));
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/jobs') {
+      const session = await requireSession(req);
+      if (session.role !== 'owner' && session.role !== 'operator') {
+        send(res, 403, { error: 'Réservé au propriétaire ou à un opérateur.' });
+        return;
+      }
+      const body = await readBody(req);
+      const type = String(body.type || 'record_effect');
+      const idempotencyKey = String(body.idempotencyKey || '').trim();
+      if (!idempotencyKey) {
+        send(res, 400, { error: 'idempotencyKey requis.' });
+        return;
+      }
+      send(res, 200, await jobs.enqueueJob(pool, redis, {
+        type,
+        idempotencyKey,
+        payload: body.payload || {},
+      }));
       return;
     }
 

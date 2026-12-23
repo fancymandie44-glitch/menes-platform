@@ -20,6 +20,8 @@ const totpField = document.getElementById("totpField");
 const sessionBar = document.getElementById("sessionBar");
 const sessionLabel = document.getElementById("sessionLabel");
 const sessionFacts = document.getElementById("sessionFacts");
+const jobFacts = document.getElementById("jobFacts");
+const jobsNote = document.getElementById("jobsNote");
 const totpPanel = document.getElementById("totpPanel");
 const totpSetupBtn = document.getElementById("totpSetupBtn");
 const totpSecretNote = document.getElementById("totpSecretNote");
@@ -140,6 +142,20 @@ async function loadSessions() {
     .join("");
 }
 
+async function loadJobs() {
+  const data = await api("/api/jobs");
+  if (jobsNote) {
+    jobsNote.textContent = `${data.effects || 0} effet(s) unique(s). Une reprise ne recrée pas le même effet.`;
+  }
+  jobFacts.innerHTML = (data.jobs || [])
+    .slice(0, 8)
+    .map((job) => {
+      const label = `${job.type} · ${job.status}`;
+      return `<li><span>${label}</span><strong>${job.idempotency_key}</strong></li>`;
+    })
+    .join("");
+}
+
 async function loadDashboard() {
   healthNote.textContent = "Lecture du tableau de bord…";
   try {
@@ -147,6 +163,7 @@ async function loadDashboard() {
     showApp(data.user);
     renderHealth(data.health || {});
     await loadSessions();
+    await loadJobs();
   } catch (err) {
     if (err.status === 401) {
       showLogin();
