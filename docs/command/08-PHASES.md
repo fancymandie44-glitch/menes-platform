@@ -14,4 +14,4 @@ Ne pas tout construire d’un coup. Chaque phase a un critère de sortie. Aucune
 | **7 — Ledger hors PC** | Migrer Ledger vers Postgres COMMAND | PC éteint, Ledger toujours joignable |
 | **8 — Option boutique** | Adaptateur lecture Netlify, migration plus tard | Boutique inchangée tant que non décidé |
 
-Phase 0 est livrée. Phase 1 tourne **en local** depuis `command/` (Docker, Postgres volume, Caddy, `/health`, PWA). Aucun VPS n’est loué tant que le propriétaire n’a pas validé le budget (config A ~25–55 $/mois hors taxes). Le critère « PC éteint n’affecte rien » exige encore cet hôte always-on.
+Phase 0 est livrée. Phase 1 tourne **en local** depuis `command/`. Le propriétaire a validé le budget config A (~24 USD/mois pour le VPS Toronto). Le droplet n’est pas encore créé : il manque le jeton DigitalOcean et l’accès DNS WHC. Voir [09-PHASE1-PROD.md](09-PHASE1-PROD.md). Le critère « PC éteint n’affecte rien » exige encore cet hôte always-on.

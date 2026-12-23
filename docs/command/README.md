@@ -1,6 +1,6 @@
 # MENÈS COMMAND — architecture portable, cloud-first
 
-**Phase actuelle : 1 — runtime local.** Compose, Postgres, Caddy et PWA se lancent depuis [`command/`](../../command/README.md). Rien n’est encore déployé sur un VPS de production. La boutique publique (`mymenes.com`) reste sur Netlify. Ledger Maison reste aujourd’hui un outil **local Windows**. JARVIS n’orchestre pas encore de modèles.
+**Phase actuelle : 1 — runtime local, production en attente d’accès.** Compose, Postgres, Caddy et PWA se lancent depuis [`command/`](../../command/README.md). Le budget VPS est validé ; le droplet Toronto n’est pas encore créé. Voir [09-PHASE1-PROD.md](09-PHASE1-PROD.md). La boutique publique (`mymenes.com`) reste sur Netlify. Ledger Maison reste aujourd’hui un outil **local Windows**. JARVIS n’orchestre pas encore de modèles.
 
 L’ordinateur personnel du propriétaire est un **client** et, en option, une machine de développement. Il n’est **jamais** le serveur de production.
 
@@ -42,5 +42,5 @@ Runtime phase 1 : [`command/README.md`](../../command/README.md).
 
 - Pas de bascule DNS de `mymenes.com`.
 - Pas de second PostgreSQL writable en production.
-- Pas d’augmentation de dépense payante sans accord du propriétaire.
+- Pas d’augmentation de dépense payante au-delà de la config A sans nouvel accord du propriétaire.
 - Ledger : les extraits bancaires restent chiffrés ; la migration vers l’hôte COMMAND exigera une décision explicite (données sensibles).

@@ -1,6 +1,6 @@
 # 3. Coûts mensuels estimés
 
-Prix **USD hors taxes**, relevés le **22 décembre 2026** sur les pages / agrégateurs publics. Ils bougent ; revérifier avant tout achat. Aucune ressource payante n’est commandée dans cette phase.
+Prix **USD hors taxes**, relevés le **22 décembre 2026** sur les pages / agrégateurs publics. Ils bougent ; revérifier avant tout achat. Le propriétaire a validé la config A. Le droplet n’est créé qu’une fois le jeton DigitalOcean disponible.
 
 Sources principales : DigitalOcean Droplets (pages 2026), Hetzner Cloud / dédié (relevés déc. 2026), Backblaze B2 ($6.95 / To / mois), Hetzner GEX45 (€214 / mois).
 

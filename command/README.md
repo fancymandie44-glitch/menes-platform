@@ -21,7 +21,9 @@ Santé : [http://127.0.0.1:8088/health](http://127.0.0.1:8088/health)
 - `ai` — indépendant ; `unavailable` tant qu’aucun fournisseur n’est configuré
 - `agents` — indépendants ; JARVIS est en standby jusqu’à la phase 5
 
-## Production (plus tard, après accord budget)
+## Production (budget config A validé ; accès DigitalOcean + DNS WHC requis)
+
+Voir [`../docs/command/09-PHASE1-PROD.md`](../docs/command/09-PHASE1-PROD.md).
 
 Sur un VPS always-on, secrets dans `command/secrets/` (hors git), `COMMAND_DOMAIN=command.example.com`, puis :
 
