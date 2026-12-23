@@ -213,6 +213,10 @@ const I18N = {
     wishlist_add: 'Ajouté aux favoris',
     wishlist_remove: 'Retiré des favoris',
     purchase_ticker: '<strong>{name}</strong> de {city} vient d\'acheter {product}',
+    review_ticker_label: 'Avis client',
+    review_ticker_hide: 'Masquer les avis',
+    review_notes_on: 'Afficher les avis en bas de l’écran',
+    review_notes_off: 'Masquer les avis en bas de l’écran',
     vip_overlay_label: 'Passeport MENES',
     vip_overlay_title: 'Entre ton email. Ton passeport s’ouvre.',
     vip_overlay_sub: 'Même si tu ne commandes pas aujourd’hui, tu es dans le cercle. Drops, pièces, et tes achats collent à ce courriel.',
@@ -339,6 +343,10 @@ const I18N = {
     wishlist_add: 'Added to wishlist',
     wishlist_remove: 'Removed from wishlist',
     purchase_ticker: '<strong>{name}</strong> from {city} just bought {product}',
+    review_ticker_label: 'Customer review',
+    review_ticker_hide: 'Hide reviews',
+    review_notes_on: 'Show reviews at the bottom of the screen',
+    review_notes_off: 'Hide reviews at the bottom of the screen',
     vip_overlay_label: 'MENES Passport',
     vip_overlay_title: 'Drop your email. Your passport opens.',
     vip_overlay_sub: 'Even if you don’t buy today, you’re in. Drops, pieces, and future orders stick to this email.',
@@ -744,10 +752,164 @@ function renderPdpUrgency(product) {
   }
 }
 
-/* ---------- Purchase ticker (disabled — no fake social proof) ---------- */
-function setupPurchaseTicker() {
+/* ---------- Review ticker: real approved reviews only ---------- */
+const REVIEW_NOTES_KEY = 'menes_review_notes';
+let reviewTickerTimer = null;
+let reviewTickerHideTimer = null;
+let reviewTickerIndex = 0;
+let reviewTickerCurrent = null;
+
+function reviewNotesWanted() {
+  try { return localStorage.getItem(REVIEW_NOTES_KEY) !== 'off'; }
+  catch { return true; }
+}
+
+function setReviewNotesWanted(on) {
+  try { localStorage.setItem(REVIEW_NOTES_KEY, on ? 'on' : 'off'); }
+  catch { /* private mode */ }
+}
+
+function tickerReviews() {
+  return getApprovedReviews()
+    .filter((r) => String(r?.authorName || '').trim() && String(r?.body || r?.title || '').trim())
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+}
+
+function stopReviewTicker() {
+  clearTimeout(reviewTickerTimer);
+  clearTimeout(reviewTickerHideTimer);
+  reviewTickerTimer = null;
+  reviewTickerHideTimer = null;
+}
+
+function reviewQuote(review) {
+  const raw = String(review?.body || review?.title || '').replace(/\s+/g, ' ').trim();
+  if (raw.length <= 92) return raw;
+  const cut = raw.slice(0, 89);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 48 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
+
+function renderReviewTicker(review) {
+  const text = document.getElementById('purchaseTickerText');
+  const kicker = document.getElementById('purchaseTickerKicker');
+  const close = document.getElementById('purchaseTickerClose');
+  if (!text || !review) return;
+  if (kicker) kicker.textContent = t('review_ticker_label');
+  if (close) close.setAttribute('aria-label', t('review_ticker_hide'));
+  const rating = Math.max(1, Math.min(5, Math.round(Number(review.rating) || 0)));
+  const stars = '★★★★★'.slice(0, rating);
+  const product = review.productName
+    ? `<span class="purchase-ticker-product">${esc(review.productName)}</span>`
+    : '';
+  text.innerHTML = `<strong>${esc(review.authorName)}</strong> <span class="purchase-ticker-stars" aria-label="${rating}/5">${stars}</span><span class="purchase-ticker-quote">“${esc(reviewQuote(review))}”</span>${product}`;
+}
+
+function syncReviewNotesToggle() {
+  const btn = document.getElementById('reviewNotesToggle');
+  if (!btn) return;
+  const hasReviews = tickerReviews().length > 0;
+  btn.classList.toggle('hidden', !hasReviews);
+  const on = reviewNotesWanted();
+  btn.textContent = on ? t('review_notes_off') : t('review_notes_on');
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
+function placeReviewTicker() {
   const el = document.getElementById('purchaseTicker');
-  if (el) el.classList.add('hidden');
+  if (!el) return;
+  const bar = document.getElementById('consentBar');
+  let bottom = 16;
+  if (bar && !bar.classList.contains('hidden')) {
+    bottom = Math.ceil(bar.getBoundingClientRect().height) + 28;
+  }
+  el.style.bottom = `${bottom}px`;
+}
+
+function hideReviewTicker(animate) {
+  const el = document.getElementById('purchaseTicker');
+  if (!el || el.classList.contains('hidden')) return;
+  if (!animate) {
+    el.classList.add('hidden');
+    el.classList.remove('is-out');
+    return;
+  }
+  el.classList.add('is-out');
+  reviewTickerHideTimer = setTimeout(() => {
+    el.classList.add('hidden');
+    el.classList.remove('is-out');
+  }, 280);
+}
+
+function reviewTickerBlocked() {
+  if (document.hidden) return true;
+  if (typeof isOverlayOpen === 'function' && isOverlayOpen()) return true;
+  const sticky = document.getElementById('stickyAtc');
+  return Boolean(sticky && !sticky.classList.contains('hidden'));
+}
+
+function showNextReviewTicker() {
+  if (!reviewNotesWanted()) return;
+  if (reviewTickerBlocked()) {
+    reviewTickerTimer = setTimeout(showNextReviewTicker, 2500);
+    return;
+  }
+  const list = tickerReviews();
+  if (!list.length) return;
+  const review = list[reviewTickerIndex % list.length];
+  reviewTickerIndex += 1;
+  reviewTickerCurrent = review;
+  const el = document.getElementById('purchaseTicker');
+  if (!el) return;
+  renderReviewTicker(review);
+  placeReviewTicker();
+  el.classList.remove('hidden', 'is-out');
+  el.style.animation = 'none';
+  void el.offsetHeight;
+  el.style.animation = '';
+  reviewTickerHideTimer = setTimeout(() => {
+    hideReviewTicker(true);
+    reviewTickerTimer = setTimeout(showNextReviewTicker, 9000);
+  }, 6500);
+}
+
+function startReviewTicker() {
+  stopReviewTicker();
+  hideReviewTicker(false);
+  syncReviewNotesToggle();
+  if (!reviewNotesWanted() || !tickerReviews().length) return;
+  reviewTickerTimer = setTimeout(showNextReviewTicker, 2800);
+}
+
+function dismissReviewTicker() {
+  setReviewNotesWanted(false);
+  stopReviewTicker();
+  hideReviewTicker(true);
+  syncReviewNotesToggle();
+}
+
+function setupPurchaseTicker() {
+  const close = document.getElementById('purchaseTickerClose');
+  if (close && close.dataset.bound !== '1') {
+    close.dataset.bound = '1';
+    close.addEventListener('click', dismissReviewTicker);
+  }
+  const toggleBtn = document.getElementById('reviewNotesToggle');
+  if (toggleBtn && toggleBtn.dataset.bound !== '1') {
+    toggleBtn.dataset.bound = '1';
+    toggleBtn.addEventListener('click', () => {
+      setReviewNotesWanted(!reviewNotesWanted());
+      startReviewTicker();
+    });
+  }
+  if (document.body.dataset.reviewTickerPlace !== '1') {
+    document.body.dataset.reviewTickerPlace = '1';
+    window.addEventListener('resize', placeReviewTicker);
+    document.getElementById('consentBar')?.addEventListener('click', () => {
+      window.setTimeout(placeReviewTicker, 0);
+    });
+  }
+  startReviewTicker();
 }
 
 /* ---------- Passport entry overlay ---------- */
@@ -1291,6 +1453,10 @@ function applyLanguage(opts = {}) {
     if (p) renderPdpUrgency(p);
   }
   updateWishlistUI();
+  syncReviewNotesToggle();
+  if (reviewTickerCurrent && !document.getElementById('purchaseTicker')?.classList.contains('hidden')) {
+    renderReviewTicker(reviewTickerCurrent);
+  }
 }
 
 function syncCountryLabels() {
@@ -1711,6 +1877,7 @@ function renderReviewsSection(sec) {
   const writeBtn = document.getElementById('reviewsWriteBtn');
 
   if (writeBtn) writeBtn.textContent = t('reviews_write');
+  syncReviewNotesToggle();
 
   if (!reviews.length) {
     if (summary) summary.innerHTML = '';
