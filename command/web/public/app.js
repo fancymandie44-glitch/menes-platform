@@ -92,6 +92,7 @@ function showLogin() {
 }
 
 function showApp(user) {
+  const firstOpen = appPanel.hidden;
   currentUser = user;
   loginPanel.hidden = true;
   resetPanel.hidden = true;
@@ -103,7 +104,7 @@ function showApp(user) {
   }
   sessionLabel.textContent = `${user.username} · ${user.role}`;
   totpPanel.hidden = user.role !== "owner";
-  showView("center");
+  if (firstOpen) showView("center");
   if (!healthTimer) healthTimer = setInterval(loadDashboard, 15000);
 }
 
@@ -241,6 +242,33 @@ async function loadActivity() {
     .join("") || emptyFact("Aucun journal agent");
 }
 
+async function loadWorkforce() {
+  const data = await api("/api/workforce");
+  const metrics = Object.fromEntries((data.metrics || []).map((row) => [row.agent_id, row]));
+  const openTask = {};
+  for (const task of data.tasks || []) {
+    if (!openTask[task.agent_id] && ["queued", "running", "awaiting_approval"].includes(task.status)) {
+      openTask[task.agent_id] = task;
+    }
+  }
+  document.getElementById("workforceAgents").innerHTML = (data.agents || [])
+    .filter((agent) => ["jarvis", "clothing", "jewelry", "research", "strategy"].includes(agent.id))
+    .map((agent) => {
+      const metric = metrics[agent.id] || { done: 0, failed: 0, open: 0 };
+      const current = openTask[agent.id];
+      return `<li><span>${agent.name} · ${agent.role || agent.status}<br>${agent.success_criterion || ""}</span><strong>${current ? `${current.type} · ${current.status}` : "idle"} · ${metric.done} faits</strong></li>`;
+    })
+    .join("");
+  document.getElementById("workforceReports").innerHTML = (data.reports || []).slice(0, 6).map((item) => {
+    const findings = (item.body && item.body.findings) || [];
+    const lines = findings.slice(0, 4).map((finding) => `${finding.classification}: ${finding.claim}`).join("<br>");
+    return `<article class="approval-card"><p class="label">${item.agent_id}</p><p>${item.title}</p><p class="note">${(item.body && item.body.summary) || ""}</p><p class="note">${lines}</p></article>`;
+  }).join("") || `<p class="note">Aucun rapport.</p>`;
+  const errors = (data.errors || []).map((item) => `<li><span>${item.agent_id} · ${item.type}</span><strong>${item.last_error || "erreur"}</strong></li>`);
+  const approvals = (data.pendingApprovals || []).map((item) => `<li><span>${item.summary}</span><strong>${item.status}</strong></li>`);
+  document.getElementById("workforceErrors").innerHTML = errors.concat(approvals).join("") || emptyFact("Aucune erreur");
+}
+
 async function loadDashboard() {
   healthNote.textContent = "Lecture du tableau de bord…";
   try {
@@ -258,6 +286,7 @@ async function loadDashboard() {
     await loadAgentFoundation().catch(() => {});
     await loadApprovals().catch(() => {});
     await loadActivity().catch(() => {});
+    await loadWorkforce().catch(() => {});
   } catch (err) {
     if (err.status === 401) {
       showLogin();
@@ -475,6 +504,23 @@ document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
 document.getElementById("mainNav").addEventListener("click", (event) => {
   const view = event.target && event.target.getAttribute("data-view");
   if (view) showView(view);
+});
+
+document.getElementById("workforceView").addEventListener("click", async (event) => {
+  const spec = event.target && event.target.getAttribute("data-workforce");
+  if (!spec) return;
+  const [agentId, type] = spec.split(":");
+  await api("/api/agent-tasks", {
+    method: "POST",
+    body: JSON.stringify({
+      agentId,
+      type,
+      idempotencyKey: `ui-${agentId}-${type}-${Date.now()}`,
+      payload: { source: "dashboard" },
+    }),
+  });
+  document.getElementById("workforceNote").textContent = `Tâche ${type} assignée à ${agentId}.`;
+  setTimeout(() => loadWorkforce().catch(() => {}), 1500);
 });
 
 document.getElementById("stopBtn").addEventListener("click", async () => {

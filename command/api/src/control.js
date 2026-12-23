@@ -6,6 +6,10 @@ const SENSITIVE_TYPES = new Set([
   'refund',
   'advertising_publish',
   'external_message',
+  'price_change',
+  'place_order',
+  'spend_money',
+  'irreversible_change',
 ]);
 
 function isSensitive(type, payload) {

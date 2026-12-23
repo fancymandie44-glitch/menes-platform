@@ -14,6 +14,19 @@ const {
   failJob,
   recordEffect,
 } = require('./queue');
+const { runWorkforceTask } = require('./workforce');
+
+const SENSITIVE_TYPES = new Set([
+  'financial_transaction',
+  'payment',
+  'refund',
+  'advertising_publish',
+  'external_message',
+  'price_change',
+  'place_order',
+  'spend_money',
+  'irreversible_change',
+]);
 
 const role = process.env.ROLE || 'worker';
 const port = Number(process.env.PORT || (role === 'scheduler' ? 8082 : 8081));
@@ -128,6 +141,16 @@ async function failAgentTask(task, message) {
 
 async function processAgentTask(task) {
   const payload = task.payload || {};
+  if (SENSITIVE_TYPES.has(task.type) || task.approval_id) {
+    await finishAgentTask(task, {
+      ok: true,
+      approved: !!task.approval_id,
+      externalAction: false,
+      executed: false,
+      reason: 'Action sensible non exécutée. Aucune publication, commande, prix ou paiement n’est branché.',
+    });
+    return;
+  }
   if (task.type === 'echo' || task.type === 'record_note') {
     await finishAgentTask(task, {
       ok: true,
@@ -137,13 +160,9 @@ async function processAgentTask(task) {
     });
     return;
   }
-  if (task.approval_id) {
-    await finishAgentTask(task, {
-      ok: true,
-      approved: true,
-      externalAction: false,
-      reason: 'Approbation enregistrée. Aucune intégration externe n’est branchée, donc rien n’a été envoyé.',
-    });
+  const workforce = await runWorkforceTask(pool, task);
+  if (workforce) {
+    await finishAgentTask(task, workforce);
     return;
   }
   throw new Error(`unknown agent task type ${task.type}`);
@@ -237,6 +256,26 @@ async function workerLoop() {
   }
 }
 
+async function enqueueWorkforce(pool, day) {
+  const weekday = new Date().getUTCDay();
+  const tasks = [
+    ['jarvis', 'daily_priorities', `jarvis:daily:${day}`],
+  ];
+  if (weekday === 1) {
+    tasks.push(['clothing', 'weekly_report', `clothing:weekly:${day}`]);
+    tasks.push(['jewelry', 'weekly_report', `jewelry:weekly:${day}`]);
+    tasks.push(['strategy', 'weekly_report', `strategy:weekly:${day}`]);
+  }
+  for (const [agentId, type, key] of tasks) {
+    await pool.query(
+      `INSERT INTO agents.tasks (agent_id, type, idempotency_key, payload, status)
+       VALUES ($1, $2, $3, '{"source":"scheduler"}'::jsonb, 'queued')
+       ON CONFLICT (idempotency_key) DO NOTHING`,
+      [agentId, type, key]
+    );
+  }
+}
+
 async function schedulerLoop() {
   await waitForSchema();
   process.stdout.write(`scheduler ${workerId} ready\n`);
@@ -254,6 +293,7 @@ async function schedulerLoop() {
         idempotencyKey: `backup:${day}`,
         payload: { source: 'scheduler' },
       });
+      await enqueueWorkforce(pool, day);
       const pending = await reclaimableJobs(pool);
       for (const id of pending) {
         await redis(['LPUSH', QUEUE, id]).catch(() => {});

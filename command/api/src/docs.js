@@ -3,7 +3,7 @@
 function apiDocs() {
   return {
     name: 'MENÈS COMMAND API',
-    version: 'core-foundation',
+    version: 'ai-workforce',
     auth: 'HttpOnly session cookie after POST /api/auth/login',
     notes: [
       'Secrets stay in command/secrets and environment files, never in git.',
@@ -19,6 +19,7 @@ function apiDocs() {
       { method: 'GET', path: '/api/permissions', auth: true },
       { method: 'GET', path: '/api/command-center', auth: true },
       { method: 'GET', path: '/api/agents', auth: true },
+      { method: 'GET', path: '/api/workforce', auth: true },
       { method: 'POST', path: '/api/agent-tasks', auth: true },
       { method: 'POST', path: '/api/agent-tasks/:id/retry', auth: true },
       { method: 'GET', path: '/api/approvals', auth: true },

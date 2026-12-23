@@ -159,8 +159,11 @@ services:
       REDIS_PORT: "6379"
       REDIS_PASSWORD_FILE: /run/secrets/redis_password
       BACKUP_URL: ${BACKUP_URL:-http://backup:8084}
+      SHOP_STORE_URL: ${SHOP_STORE_URL:-https://www.mymenes.com/api/store}
+      JEWELRY_SITE_URL: ${JEWELRY_SITE_URL:-https://menesjewelrygrillzprice.netlify.app/}
+      JEWELRY_PUBLIC_URL: ${JEWELRY_PUBLIC_URL:-https://www.mymenesjewelry.com/}
     secrets: [pg_password, redis_password]
-    networks: [internal, ai]
+    networks: [internal, ai, edge]
     volumes:
       - file-data:/data/files
     depends_on:

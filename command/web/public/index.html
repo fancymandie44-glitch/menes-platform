@@ -85,6 +85,7 @@
         <button type="button" data-view="center" class="active">Centre</button>
         <button type="button" data-view="status">Statut</button>
         <button type="button" data-view="agents">Agents</button>
+        <button type="button" data-view="workforce">Workforce</button>
         <button type="button" data-view="approvals">Approbations</button>
         <button type="button" data-view="activity">Activité</button>
         <button type="button" data-view="modules">Modules</button>
@@ -145,6 +146,32 @@
             <button type="submit">Enregistrer la mémoire</button>
           </form>
           <ul class="facts" id="memoryFacts"></ul>
+        </section>
+      </section>
+
+      <section class="view" data-view="workforce" id="workforceView" hidden>
+        <section class="card sessions">
+          <p class="label">AI Workforce</p>
+          <p class="note" id="workforceNote">Les agents analysent les sources disponibles. Ils n’inventent pas de ventes et n’exécutent aucune action sensible.</p>
+          <div class="quick-links">
+            <button type="button" data-workforce="jarvis:daily_priorities">Priorités JARVIS</button>
+            <button type="button" data-workforce="clothing:weekly_report">Rapport vêtements</button>
+            <button type="button" data-workforce="jewelry:weekly_report">Rapport bijoux</button>
+            <button type="button" data-workforce="research:source_research">Recherche</button>
+            <button type="button" data-workforce="strategy:weekly_report">Rapport stratégie</button>
+          </div>
+        </section>
+        <section class="card sessions">
+          <p class="label">Agents</p>
+          <ul class="facts" id="workforceAgents"></ul>
+        </section>
+        <section class="card sessions">
+          <p class="label">Rapports</p>
+          <div id="workforceReports"></div>
+        </section>
+        <section class="card sessions">
+          <p class="label">Erreurs et approbations</p>
+          <ul class="facts" id="workforceErrors"></ul>
         </section>
       </section>
 
